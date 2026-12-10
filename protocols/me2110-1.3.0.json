@@ -1261,28 +1261,28 @@
       "id": "pulsegen",
       "title": "Pulse generator wiring",
       "diagram": "pulsegen",
-      "intro": "A second Teensy imitates a switch to ground: 200 closures of 10 ms, 500 ms apart, on robot input 4. Two jumper wires, no soldering.",
-      "caption": "Match pin names on the board silkscreen, not positions in the drawing.",
+      "intro": "A second Teensy imitates a switch to ground: 200 closures of 10 ms, 500 ms apart, on robot input 4. Its two wires go exactly where the input 4 switch's two wires were. No soldering.",
+      "caption": "Pin order from the driver board connector diagram. #7 top to bottom: GND, ENCB, ENCA, 3.3V. #8 top to bottom: SCK1, MOSI1, MISO1, CS1.",
       "tableHead": [
         "Generator driver board",
         "Robot driver board"
       ],
       "table": [
         [
-          "#7 Encoder, A pin (Teensy pin 2)",
-          "#8 SPI, SCK pin (input 4, D27)"
+          "#7 Encoder, ENCA (third pin from the top, Teensy pin 2)",
+          "#8 SPI, SCK1 (top pin, input 4, D27)"
         ],
         [
-          "#7 Encoder, GND pin",
-          "#11 Analog, GND pin (or #7 Encoder GND)"
+          "#7 Encoder, GND (top pin)",
+          "#7 Encoder, GND (top pin), the ground the input 4 switch used"
         ]
       ],
       "steps": [
         "Seat the second Teensy in a spare driver board. Leave nothing else plugged into its #7 connector.",
-        "Turn its #5 switch off and connect USB. Upload sketches/Pulse_Generator/Pulse_Generator.ino.",
-        "On the robot, unplug the switch on input 4 or leave it unpressed for the whole run.",
-        "Jumper the generator #7 A pin to the robot #8 SCK pin.",
-        "Jumper the generator #7 GND pin to the robot #11 GND pin.",
+        "Set its #5 switch to USB POWER (PROGRAM) and connect USB. Upload sketches/Pulse_Generator/Pulse_Generator.ino.",
+        "On the robot, remove the input 4 switch: its wires in #8 SCK1 and #7 GND.",
+        "Wire the generator #7 ENCA pin to the robot #8 SCK1 pin.",
+        "Wire the generator #7 GND pin to the robot #7 GND pin, sharing the terminal with the bench encoder ground.",
         "Upload the robot sketch for the test: Inputs_Bench.ino for C.12, SD_Pulse_Count.ino for D.4.",
         "Press the program button on the generator Teensy, then close the robot track within 5 s.",
         "The generator LED stays on for the 100 s run and blinks fast when done. The robot count should read 200."
@@ -1291,7 +1291,8 @@
         "The generator never drives the line HIGH. Between pulses its pin floats and the robot pull-up holds input 4 at 3.3 V. Each pulse pulls it to ground, exactly like a switch.",
         "No board on hand? Any Arduino with header sockets works with a jumper into its pin 2, 5 V boards included, because the line is only ever pulled LOW. Avoid pin 13 on an Uno.",
         "A count of 0 usually means a missing ground wire. A count stuck high or running away means something else on the generator #7 connector is driving the line.",
-        "Count short of 200 with the ground solid: record the number. That is the result the test is looking for."
+        "Count short of 200 with the ground solid: record the number. That is the result the test is looking for.",
+        "If the robot #7 GND terminal is too crowded for a second wire, any free GND works, such as #10 IR (unused on the bench)."
       ]
     }
   ]

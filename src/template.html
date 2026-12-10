@@ -319,64 +319,64 @@ function renderTest() {
 
 // Built-in wiring diagrams, named by protocol guides. Static markup, never built from protocol data.
 const DIAGRAMS = {
-pulsegen: { label: "Pulse generator wiring: generator connector #7 A to robot connector #8 SCK, generator #7 GND to robot #11 GND. Input 4 idles at 3.3 V and drops to 0 V for 10 ms every 500 ms.",
-wide: `<svg class="wide" viewBox="0 0 760 400" role="img" aria-hidden="true">
-<text class="h" x="20" y="28">Pulse generator</text><text class="s" x="20" y="46">Second Teensy seated in a driver board</text>
-<rect class="bd" x="20" y="60" width="220" height="230" rx="12"/>
-<rect class="ch" x="40" y="86" width="100" height="50" rx="5"/><text class="t bdtxt" x="90" y="116" text-anchor="middle">Teensy 4.1</text>
-<text class="s bdtxt" x="40" y="236">Pulse_Generator.ino</text><text class="s bdtxt" x="40" y="258">USB power only,</text><text class="s bdtxt" x="40" y="274">#5 switch off</text>
-<rect class="cn" x="206" y="142" width="34" height="72" rx="4"/>
-<text class="t bdtxt" x="40" y="200">#7 Encoder</text>
-<text class="t bdtxt" x="198" y="168" text-anchor="end">A, pin 2</text><text class="t bdtxt" x="198" y="198" text-anchor="end">GND</text>
-<path class="sig" d="M240 164 C 380 164, 380 108, 520 108"/>
-<path class="gnd" d="M240 194 C 380 194, 380 250, 520 250"/>
-<circle class="pin" cx="240" cy="164" r="6"/><circle class="pin" cx="240" cy="194" r="6"/>
-<text class="t" x="380" y="104" text-anchor="middle">Signal, input 4</text>
-<text class="t" x="352" y="244" text-anchor="middle">Ground</text>
-<text class="h" x="520" y="28">Robot under test</text><text class="s" x="520" y="46">Input 4 switch removed or unpressed</text>
-<rect class="bd" x="520" y="60" width="220" height="230" rx="12"/>
-<rect class="cn" x="520" y="90" width="34" height="104" rx="4"/>
-<text class="t bdtxt" x="566" y="112">SCK</text><text class="s bdtxt" x="566" y="136">MO</text><text class="s bdtxt" x="566" y="160">MI</text><text class="s bdtxt" x="566" y="184">CS</text>
-<text class="t bdtxt" x="728" y="112" text-anchor="end">#8 SPI</text>
-<rect class="cn" x="520" y="214" width="34" height="68" rx="4"/>
-<text class="s bdtxt" x="566" y="234">A0</text><text class="t bdtxt" x="566" y="254">GND</text><text class="s bdtxt" x="566" y="274">A1</text>
-<text class="t bdtxt" x="728" y="254" text-anchor="end">#11 Analog</text>
-<circle class="pin" cx="520" cy="108" r="6"/><circle class="pin" cx="520" cy="132" r="4"/><circle class="pin" cx="520" cy="156" r="4"/><circle class="pin" cx="520" cy="180" r="4"/>
-<circle class="pin" cx="520" cy="230" r="4"/><circle class="pin" cx="520" cy="250" r="6"/><circle class="pin" cx="520" cy="270" r="4"/>
-<text class="t" x="380" y="316" text-anchor="middle">What the robot sees on input 4</text>
-<line class="ax" x1="290" y1="372" x2="480" y2="372"/>
-<path class="wv" d="M290 340 H322 V372 H328 V340 H420 V372 H426 V340 H480"/>
-<text class="s" x="284" y="344" text-anchor="end">3.3 V idle</text><text class="s" x="284" y="376" text-anchor="end">0 V</text>
-<text class="s" x="325" y="392" text-anchor="middle">10 ms closure</text><text class="s" x="374" y="362" text-anchor="middle">500 ms</text>
+pulsegen: { label: "Pulse generator wiring. Generator connector #7 ENCA (pin 2) to robot connector #8 SCK1. Generator #7 GND to robot #7 GND. Connector #7 pins top to bottom: GND, ENCB, ENCA, 3.3V. Connector #8 pins top to bottom: SCK1, MOSI1, MISO1, CS1. Input 4 idles at 3.3 V and drops to 0 V for 10 ms every 500 ms.",
+wide: `<svg class="wide" viewBox="0 0 760 460" role="img" aria-hidden="true">
+<rect class="bd" x="20" y="70" width="200" height="230" rx="12"/>
+<text class="h bdtxt" x="36" y="98">Pulse generator</text><text class="s bdtxt" x="36" y="116">Second Teensy in a driver board</text>
+<rect class="ch" x="36" y="132" width="90" height="40" rx="5"/><text class="t bdtxt" x="81" y="157" text-anchor="middle">Teensy 4.1</text>
+<text class="t bdtxt" x="36" y="210">#7 Encoder</text>
+<text class="s bdtxt" x="36" y="256">Pulse_Generator.ino</text><text class="s bdtxt" x="36" y="274">#5 at USB POWER</text>
+<rect class="cn" x="220" y="150" width="26" height="90" rx="4"/>
+<text class="t bdtxt" x="212" y="166" text-anchor="end">GND</text><text class="s bdtxt" x="212" y="188" text-anchor="end">ENCB</text><text class="t bdtxt" x="212" y="210" text-anchor="end">ENCA</text><text class="s bdtxt" x="212" y="232" text-anchor="end">3.3V</text>
+<rect class="bd" x="330" y="70" width="270" height="230" rx="12"/>
+<text class="h bdtxt" x="346" y="98">Robot under test</text><text class="s bdtxt" x="346" y="116">Input 4 switch removed</text>
+<text class="s bdtxt" x="346" y="282">Encoder stays wired</text>
+<rect class="cn" x="600" y="100" width="26" height="90" rx="4"/>
+<rect class="cn" x="600" y="200" width="26" height="90" rx="4"/>
+<text class="t bdtxt" x="592" y="116" text-anchor="end">GND</text><text class="s bdtxt" x="592" y="138" text-anchor="end">ENCB</text><text class="s bdtxt" x="592" y="160" text-anchor="end">ENCA</text><text class="s bdtxt" x="592" y="182" text-anchor="end">3.3V</text>
+<text class="t bdtxt" x="592" y="216" text-anchor="end">SCK1</text><text class="s bdtxt" x="592" y="238" text-anchor="end">MOSI1</text><text class="s bdtxt" x="592" y="260" text-anchor="end">MISO1</text><text class="s bdtxt" x="592" y="282" text-anchor="end">CS1</text>
+<text class="t bdtxt" x="520" y="153" text-anchor="end">#7 Encoder</text><text class="t bdtxt" x="520" y="253" text-anchor="end">#8 SPI</text>
+<path class="gnd" d="M248 162 H 290 V 52 H 670 V 112 H 628"/>
+<path class="sig" d="M248 206 H 280 V 330 H 690 V 212 H 628"/>
+<circle class="pin" cx="248" cy="162" r="6"/><circle class="pin" cx="248" cy="184" r="4"/><circle class="pin" cx="248" cy="206" r="6"/><circle class="pin" cx="248" cy="228" r="4"/>
+<circle class="pin" cx="628" cy="112" r="6"/><circle class="pin" cx="628" cy="134" r="4"/><circle class="pin" cx="628" cy="156" r="4"/><circle class="pin" cx="628" cy="178" r="4"/>
+<circle class="pin" cx="628" cy="212" r="6"/><circle class="pin" cx="628" cy="234" r="4"/><circle class="pin" cx="628" cy="256" r="4"/><circle class="pin" cx="628" cy="278" r="4"/>
+<text class="t" x="480" y="40" text-anchor="middle">Ground: #7 GND to #7 GND</text>
+<text class="t" x="485" y="352" text-anchor="middle">Signal: #7 ENCA (pin 2) to #8 SCK1 (input 4)</text>
+<text class="t" x="150" y="376" text-anchor="middle">What the robot sees on input 4</text>
+<line class="ax" x1="76" y1="428" x2="250" y2="428"/>
+<path class="wv" d="M76 400 H102 V428 H108 V400 H196 V428 H202 V400 H250"/>
+<text class="s" x="70" y="404" text-anchor="end">3.3 V</text><text class="s" x="70" y="432" text-anchor="end">0 V</text>
+<text class="s" x="105" y="448" text-anchor="middle">10 ms closure</text><text class="s" x="152" y="420" text-anchor="middle">500 ms</text>
 </svg>`,
-nar: `<svg class="nar" viewBox="0 0 360 640" role="img" aria-hidden="true">
-<text class="h" x="20" y="24">Pulse generator</text><text class="s" x="20" y="42">Second Teensy in a driver board</text>
-<rect class="bd" x="20" y="52" width="320" height="148" rx="12"/>
-<rect class="ch" x="40" y="68" width="100" height="44" rx="5"/><text class="t bdtxt" x="90" y="95" text-anchor="middle">Teensy 4.1</text>
-<text class="s bdtxt" x="40" y="136">USB power only,</text><text class="s bdtxt" x="40" y="152">#5 switch off</text>
-<text class="t bdtxt" x="330" y="96" text-anchor="end">#7 Encoder</text><text class="s bdtxt" x="330" y="114" text-anchor="end">A is pin 2</text>
-<rect class="cn" x="200" y="168" width="80" height="32" rx="4"/>
-<text class="t bdtxt" x="220" y="160" text-anchor="middle">A</text><text class="t bdtxt" x="262" y="160" text-anchor="middle">GND</text>
-<path class="sig" d="M220 200 C 220 265, 110 265, 110 330"/>
-<path class="gnd" d="M262 200 C 262 265, 286 265, 286 330"/>
-<circle class="pin" cx="220" cy="200" r="6"/><circle class="pin" cx="262" cy="200" r="6"/>
-<text class="t" x="146" y="262" text-anchor="end">Signal</text><text class="t" x="300" y="262">Ground</text>
-
-<rect class="bd" x="20" y="330" width="320" height="190" rx="12"/>
-<rect class="cn" x="96" y="330" width="106" height="30" rx="4"/>
-<rect class="cn" x="240" y="330" width="92" height="30" rx="4"/>
-<circle class="pin" cx="110" cy="330" r="6"/><circle class="pin" cx="136" cy="330" r="4"/><circle class="pin" cx="162" cy="330" r="4"/><circle class="pin" cx="188" cy="330" r="4"/>
-<circle class="pin" cx="254" cy="330" r="4"/><circle class="pin" cx="286" cy="330" r="6"/><circle class="pin" cx="318" cy="330" r="4"/>
-<text class="t bdtxt" x="110" y="380" text-anchor="middle">SCK</text><text class="s bdtxt" x="138" y="380" text-anchor="middle">MO</text><text class="s bdtxt" x="163" y="380" text-anchor="middle">MI</text><text class="s bdtxt" x="188" y="380" text-anchor="middle">CS</text>
-<text class="s bdtxt" x="254" y="380" text-anchor="middle">A0</text><text class="t bdtxt" x="286" y="380" text-anchor="middle">GND</text><text class="s bdtxt" x="318" y="380" text-anchor="middle">A1</text>
-<text class="t bdtxt" x="40" y="420">#8 SPI: SCK is input 4</text><text class="t bdtxt" x="40" y="444">#11 Analog: GND</text>
-<text class="h bdtxt" x="40" y="484">Robot under test</text><text class="s bdtxt" x="40" y="504">Input 4 switch off or unpressed</text>
-<text class="t" x="20" y="556">What the robot sees on input 4</text>
-<line class="ax" x1="64" y1="604" x2="340" y2="604"/>
-<path class="wv" d="M64 574 H120 V604 H126 V574 H260 V604 H266 V574 H340"/>
-<text class="s" x="58" y="578" text-anchor="end">3.3 V</text><text class="s" x="58" y="608" text-anchor="end">0 V</text>
-<text class="s" x="123" y="626" text-anchor="middle">10 ms</text><text class="s" x="193" y="594" text-anchor="middle">500 ms</text>
+nar: `<svg class="nar" viewBox="0 0 360 620" role="img" aria-hidden="true">
+<rect class="bd" x="20" y="40" width="250" height="150" rx="12"/>
+<text class="h bdtxt" x="34" y="64">Pulse generator</text><text class="s bdtxt" x="34" y="82">Second Teensy in a driver board</text>
+<rect class="ch" x="34" y="96" width="90" height="36" rx="5"/><text class="t bdtxt" x="79" y="119" text-anchor="middle">Teensy 4.1</text>
+<text class="s bdtxt" x="34" y="160">#5 at USB POWER</text><text class="t bdtxt" x="34" y="178">#7 Encoder</text>
+<rect class="cn" x="270" y="58" width="24" height="90" rx="4"/>
+<text class="t bdtxt" x="262" y="74" text-anchor="end">GND</text><text class="s bdtxt" x="262" y="96" text-anchor="end">ENCB</text><text class="t bdtxt" x="262" y="118" text-anchor="end">ENCA</text><text class="s bdtxt" x="262" y="140" text-anchor="end">3.3V</text>
+<rect class="bd" x="20" y="250" width="250" height="220" rx="12"/>
+<text class="h bdtxt" x="34" y="274">Robot under test</text><text class="s bdtxt" x="34" y="292">Input 4 switch removed</text>
+<rect class="cn" x="270" y="268" width="24" height="90" rx="4"/>
+<rect class="cn" x="270" y="368" width="24" height="90" rx="4"/>
+<text class="t bdtxt" x="262" y="284" text-anchor="end">GND</text><text class="s bdtxt" x="262" y="306" text-anchor="end">ENCB</text><text class="s bdtxt" x="262" y="328" text-anchor="end">ENCA</text><text class="s bdtxt" x="262" y="350" text-anchor="end">3.3V</text>
+<text class="t bdtxt" x="262" y="384" text-anchor="end">SCK1</text><text class="s bdtxt" x="262" y="406" text-anchor="end">MOSI1</text><text class="s bdtxt" x="262" y="428" text-anchor="end">MISO1</text><text class="s bdtxt" x="262" y="450" text-anchor="end">CS1</text>
+<text class="t bdtxt" x="34" y="322">#7 Encoder</text><text class="t bdtxt" x="34" y="418">#8 SPI</text>
+<path class="gnd" d="M296 70 H 314 V 22 H 8 V 222 H 314 V 280 H 296"/>
+<path class="sig" d="M296 114 H 340 V 380 H 296"/>
+<circle class="pin" cx="296" cy="70" r="6"/><circle class="pin" cx="296" cy="92" r="4"/><circle class="pin" cx="296" cy="114" r="6"/><circle class="pin" cx="296" cy="136" r="4"/>
+<circle class="pin" cx="296" cy="280" r="6"/><circle class="pin" cx="296" cy="302" r="4"/><circle class="pin" cx="296" cy="324" r="4"/><circle class="pin" cx="296" cy="346" r="4"/>
+<circle class="pin" cx="296" cy="380" r="6"/><circle class="pin" cx="296" cy="402" r="4"/><circle class="pin" cx="296" cy="424" r="4"/><circle class="pin" cx="296" cy="446" r="4"/>
+<text class="t" x="150" y="214" text-anchor="middle">Ground: #7 GND to #7 GND</text>
+<text class="t" x="20" y="506">Signal: #7 ENCA to #8 SCK1</text>
+<text class="t" x="20" y="540">What the robot sees on input 4</text>
+<line class="ax" x1="64" y1="588" x2="340" y2="588"/>
+<path class="wv" d="M64 560 H120 V588 H126 V560 H260 V588 H266 V560 H340"/>
+<text class="s" x="58" y="564" text-anchor="end">3.3 V</text><text class="s" x="58" y="592" text-anchor="end">0 V</text>
+<text class="s" x="123" y="608" text-anchor="middle">10 ms</text><text class="s" x="193" y="578" text-anchor="middle">500 ms</text>
 </svg>` }
+
 };
 function guidesHtml(ids, open) {
   const p = proto();

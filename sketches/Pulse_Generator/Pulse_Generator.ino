@@ -9,15 +9,17 @@
 // It never drives the line HIGH, so the two boards never fight.
 //
 // Wiring (robot driver board):
-//   Generator PULSE_PIN -> connector #8, SCK pin (input 4, Teensy D27)
-//   Generator GND       -> robot GND (connector #8 has no ground pin; use the
-//                          GND pin on connector #7 Encoder or #11 Analog)
+//   Generator PULSE_PIN -> robot connector #8, SCK1 pin (top pin; input 4, D27)
+//   Generator GND       -> robot connector #7, GND pin (top pin). #8 has no
+//                          ground pin; switches on #8 take ground from #7.
+//   These are the same two places the input 4 switch was wired.
 //
 // A 5 V Arduino is safe here only because this sketch never drives the pin
 // HIGH. Do not change openSwitch() to write HIGH.
 //
-// Generator Teensy seated in a driver board: pin 2 is the A pin on that
-// board's connector #7 Encoder, with GND beside it. Any other reachable pin
+// Generator Teensy seated in a driver board: pin 2 is ENCA on that board's
+// connector #7 (top to bottom: GND, ENCB, ENCA, 3.3V). Set its #5 switch to
+// USB POWER. Any other reachable pin
 // works too: change PULSE_PIN. Avoid pin 13 on an Uno (bootloader blinks it).
 //
 // Starts 5 s after power-up, which leaves time to close the track.
