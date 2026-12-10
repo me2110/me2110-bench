@@ -33,6 +33,7 @@ A protocol can also be tried without a rebuild: **Protocols > Load protocol file
 | `build.js` | Writes `dist/me2110-bench.html` and `index.html` |
 | `tests/test_protocols.js` | Structure, ids, limits, sessions, house style, and a parse check of the page script |
 | `docs/PROTOCOL_FORMAT.md` | Every field in a protocol file |
+| `sketches/` | Bench helper sketches, such as the pulse generator for a second Teensy |
 
 ## Related
 
