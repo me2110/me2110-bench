@@ -1271,7 +1271,7 @@ const Auto = (() => {
 
   // ---------- SD RUN files
   function parseRun(text) {
-    const body = text.replace(/[\x00\xff�]+$/, ""), o = { bytes: body.length, closures: 0, first: null, last: null, stats: 0 };
+    const body = text.replace(/[\x00\xff\ufffd]+$/, ""), o = { bytes: body.length, closures: 0, first: null, last: null, stats: 0 };
     let tr = null;
     for (const l of body.split("\n")) {
       if (l[0] !== RS) continue;
