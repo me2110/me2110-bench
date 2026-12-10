@@ -45,7 +45,7 @@ def act(pg, t):
     if m:
         for i in range(int(m[1])): sim(pg,"s.press(4,150)"); time.sleep(0.3)
         time.sleep(0.4); return "done"
-    if "pulse generator" in t and ("Counting" in t): sim(pg,"s.pulses(200,10,(window.benchSim.f.slow>0?250:40))"); return
+    if "pulse generator" in t and ("Counting" in t): sim(pg,"s.pulses(200,(window.benchSim.f.deb>0?25:10),(window.benchSim.f.slow>0?250:40))"); return
     if "Press and hold switch 5" in t: sim(pg,"s.hold(5,1)"); return
     if "Turn the shaft forward a little" in t: sim(pg,"s.turn(3)"); return
     if "Line the shaft up" in t: return "done"

@@ -31,7 +31,7 @@
     ],
     [
       "sketches/Pulse_Generator/Pulse_Generator.ino",
-      "Second board (Teensy or any Arduino): 200 switch closures of 10 ms, 500 ms apart, starting 5 s after power-up"
+      "Second board (Teensy or any Arduino): 200 switch closures, 500 ms apart, 10 ms, or 25 ms with pin 3 jumpered to GND"
     ],
     [
       "logic-sandbox-draft.html",
@@ -266,16 +266,16 @@
           "id": "C.12",
           "title": "Short presses with a slow loop",
           "min": 15,
-          "why": "The test for the 10 ms closure question. With the filter on, the 1 kHz tick samples the switches, so a closure between two reads is still counted once while loop() keeps reading.",
+          "why": "The test for short closures between reads. With the 15 ms window the 1 kHz tick samples the switches, so a closure of 16 ms or longer between two reads is still counted once while loop() keeps reading.",
           "steps": [
             "Run automated steps. The runner sets the 15 ms filter and adds a 100 ms delay to every pass, so loop() reads switch 4 about 10 times per second.",
             "Tap switch 4 exactly 20 times, as briefly as possible, about one per second.",
             "For the v1.2.0 comparison: set ME2110_FAST_INPUTS 0, upload, run again. The runner sees the build and records into the v1.2.0 field. Set it back to 1.",
-            "Optional: pulse generator on input 4 with the default build."
+            "Optional: pulse generator on input 4 with the default build, 25 ms pulses (generator pin 3 jumpered to GND). 10 ms pulses count 0 with the 15 ms window, which is the filter working as set."
           ],
           "pass": [
             "Default build counts 20",
-            "With the pulse generator, the default build counts 200"
+            "With the pulse generator at 25 ms, the default build counts 200"
           ],
           "rec": [
             {
@@ -313,7 +313,7 @@
                 "deb": 15
               },
               {
-                "say": "Optional: wire the pulse generator (guide above) and reset it. Counting its 200 closures.",
+                "say": "Optional: wire the pulse generator with its pin 3 jumpered to GND for 25 ms pulses (guide above), then reset it. Counting its 200 closures.",
                 "slow": 100,
                 "k": "p",
                 "target": 200,
@@ -335,7 +335,7 @@
           "why": "Raw reads must stay raw so students still meet bounce.",
           "steps": [
             "Run automated steps. First round: no filter. Press and release switch 4 slowly 20 times.",
-            "Second round: the runner sets a 5 ms filter. Repeat."
+            "Second round: the runner sets the 15 ms filter. Repeat."
           ],
           "pass": [
             "Raw count is above 20 on a switch that bounces",
@@ -349,7 +349,7 @@
             },
             {
               "k": "f",
-              "l": "5 ms window",
+              "l": "15 ms window",
               "u": "/ 20",
               "eq": 20
             }
@@ -365,8 +365,8 @@
                 "label": "Raw count"
               },
               {
-                "say": "Again: press and release switch 4 slowly 20 times, then press Done. 5 ms filter.",
-                "deb": 5,
+                "say": "Again: press and release switch 4 slowly 20 times, then press Done. 15 ms filter.",
+                "deb": 15,
                 "k": "f",
                 "pass": 1,
                 "eq": 20,
@@ -381,7 +381,7 @@
           "min": 4,
           "why": "A tap between reads is not reported later. This keeps a bump during setup from turning into a press once the match starts.",
           "steps": [
-            "Run automated steps. The runner sets a 5 ms filter and a 500 ms delay per pass.",
+            "Run automated steps. The runner sets the 15 ms filter and a 500 ms delay per pass.",
             "Tap switch 4 briefly 10 times."
           ],
           "pass": [
@@ -401,7 +401,7 @@
               {
                 "say": "Tap switch 4 briefly 10 times, then press Done. The loop reads it every 500 ms.",
                 "slow": 500,
-                "deb": 5,
+                "deb": 15,
                 "k": "n",
                 "pass": 0,
                 "lt": 6,
@@ -621,7 +621,7 @@
           "min": 8,
           "why": "Switch sampling and the competition gate now share one timer. Also checks the competitionMode() repeat fix (robustness item 2).",
           "steps": [
-            "Run automated steps. The runner turns on debounceInputs(10) and competitionMode(true) and runs Motor 1 and DO1.",
+            "Run automated steps. The runner turns on debounceInputs(15) and competitionMode(true) and runs Motor 1 and DO1.",
             "Close and open the track five times as prompted. The runner checks the output pins each time.",
             "Hold switch 4, then close the track.",
             "The runner then calls competitionMode(true) on every pass. Five more closures."
@@ -634,7 +634,7 @@
             "r": "gate",
             "c17": true,
             "closures": 5,
-            "deb": 10
+            "deb": 15
           }
         }
       ]
@@ -1312,7 +1312,7 @@
             "phases": [
               {
                 "card": "Card A",
-                "say": "Wire the pulse generator (guide above) and reset it. Counting its 200 closures with Card A logging.",
+                "say": "Wire the pulse generator with pin 3 open for 10 ms pulses (guide above) and reset it. Counting its 200 closures with Card A logging.",
                 "k": "pc",
                 "target": 200,
                 "auto": true,
@@ -1700,7 +1700,7 @@
       "id": "pulsegen",
       "title": "Pulse generator wiring",
       "diagram": "pulsegen",
-      "intro": "A second Teensy imitates a switch to ground: 200 closures of 10 ms, 500 ms apart, on robot input 4. Its two wires go exactly where the input 4 switch's two wires were. No soldering.",
+      "intro": "A second Teensy imitates a switch to ground: 200 closures, 500 ms apart, on robot input 4. Pulse length is 10 ms for D.4, or 25 ms for C.12 with a jumper from the generator's pin 3 to GND. Its two wires go exactly where the input 4 switch's two wires were. No soldering.",
       "caption": "Pin order from the driver board connector diagram. #7 top to bottom: GND, ENCB, ENCA, 3.3V. #8 top to bottom: SCK1, MOSI1, MISO1, CS1.",
       "tableHead": [
         "Generator driver board",
@@ -1719,6 +1719,7 @@
       "steps": [
         "Seat the second Teensy in a spare driver board. Leave nothing else plugged into its #7 connector.",
         "Set its #5 switch to USB POWER (PROGRAM) and connect USB. Upload sketches/Pulse_Generator/Pulse_Generator.ino.",
+        "Pulse length: leave the generator #7 ENCB pin (Teensy pin 3) open for 10 ms pulses (D.4), or jumper ENCB to GND for 25 ms pulses (C.12). The LED blinks once for 10 ms or twice for 25 ms at power-up.",
         "On the robot, remove the input 4 switch: its wires in #8 SCK1 and #7 GND.",
         "Wire the generator #7 ENCA pin to the robot #8 SCK1 pin.",
         "Wire the generator #7 GND pin to the robot #7 GND pin, sharing the terminal with the bench encoder ground.",
@@ -1727,6 +1728,7 @@
         "The generator LED stays on for the 100 s run and blinks fast when done. The robot count should read 200."
       ],
       "notes": [
+        "Why two lengths: with the 15 ms debounce window, a closure of 15 ms or less is filtered out by design. C.12 runs with that window, so it uses 25 ms. D.4 reads raw, so it uses 10 ms, the closure length the logging question is about.",
         "The generator never drives the line HIGH. Between pulses its pin floats and the robot pull-up holds input 4 at 3.3 V. Each pulse pulls it to ground, exactly like a switch.",
         "No board on hand? Any Arduino with header sockets works with a jumper into its pin 2, 5 V boards included, because the line is only ever pulled LOW. Avoid pin 13 on an Uno.",
         "A count of 0 usually means a missing ground wire. A count stuck high or running away means something else on the generator #7 connector is driving the line.",

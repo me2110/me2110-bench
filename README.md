@@ -25,7 +25,7 @@ The firmware never speaks first to anything but the runner, and the runner never
 
 On a build with `ME2110_FAST_INPUTS 0`, tests with v1.2.0 comparison fields record only those fields and leave the default build's results alone.
 
-**Simulated Teensy** (link bar) runs every automated test against a stand-in for the firmware and library, with a panel for the track, switches, encoder, pot, range targets, SD card and pulse generator. Use it to rehearse; its results are not hardware results. `tests/e2e_sim.py` drives the same simulation headless to check the routines after a change.
+**Simulated Teensy** (link bar) runs every automated test against a stand-in for the firmware and library, with a panel for the track, switches, encoder, pot, range targets, SD card and pulse generator. Use it to rehearse; its results are labelled as simulated everywhere they show, and **Results > Clear simulated results** removes them before a bench run. `tests/e2e_sim.py` drives the same simulation headless to check the routines after a change.
 
 ## Adding a protocol for a new release
 

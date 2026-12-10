@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.1, December 10, 2026
+
+- v1.3.0 protocol follows the library's 15 ms debounce window: C.13, C.14 and C.17 use 15 ms, and C.12 uses 25 ms pulses (10 ms pulses count 0 with the window, by design). D.4 keeps 10 ms pulses on raw reads.
+- Pulse generator: pulse length set by a jumper, 10 ms with pin 3 open or 25 ms with pin 3 to GND. The LED blinks the choice at power-up. Guide and diagram notes updated.
+- Results from the Simulated Teensy are labelled on the test, on the Results page and in the Markdown export, and **Clear simulated results** removes them before a bench run.
+- The simulated Teensy filters closures no longer than the debounce window, as the library does.
+
 ## 0.3.0, December 2026
 
 - Automated steps over USB (Web Serial): the runner prompts each action, checks what the Teensy reports, fills in record fields and ticks pass lines. 29 of the 35 v1.3.0 tests are automated in whole or part: 25 with prompted steps, 5 with the RUN file reader (D.4 has both).

@@ -553,6 +553,7 @@ const Auto = (() => {
     const cmpKeys = new Set((JSON.stringify(spec).match(/"(k0|ps0)":"[^"]+"/g) || []).map(x => x.split(":")[1].replace(/"/g, "")));
     const cmp = cmpKeys.size > 0 && hello().fast === "0";
     if (!cmp) r.log = [];
+    r.sim = useSim;   // results from the Simulated Teensy stay labelled until cleared or rerun on hardware
     const c = new Ctx(t, r); c.cmp = cmp; c.cmpKeys = cmpKeys; run = c;
     c.log(cmp ? `Comparison run on a v1.2.0 build (fast inputs 0), ${nowStamp()}: only the v1.2.0 fields are recorded` : `Automated run, ${nowStamp()}`);
     try {
@@ -577,6 +578,7 @@ const Auto = (() => {
     const rt = t.auto && R[t.auto.r];
     const ready = !!link && (rt && rt.needs === "tm" ? st.status === "ready" || st.status === "waiting" : st.status === "ready" && link.kind === "bench");
     let h = `<div class="card auto" id="autocard"><h3>Automated steps</h3>`;
+    if (r && r.sim && !busy) h += `<p class="warn" style="margin:0 0 10px">These results came from the Simulated Teensy, not hardware. Run the test again with the robot connected, or clear them on the Results page.</p>`;
     if (t.auto) {
       if (!busy) h += `<p class="hint" style="margin-top:0">${esc(t.auto.note || (rt && rt.needs === "tm" ? "Needs a sketch with robot.telemetry(true) on the Teensy. The runner prompts each action and reads the telemetry." : "Needs ME2110_Bench.ino on the Teensy. The runner prompts each action, checks what the firmware reports, and fills in the values below."))}</p>
         <div class="bar" style="margin:8px 0"><button type="button" class="btn pri" data-auto="run" ${ready && !other ? "" : "disabled"}>Run automated steps</button>${ready ? "" : `<span class="hint">${other ? "Another test is running." : "Connect the Teensy above first."}</span>`}</div>`;

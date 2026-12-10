@@ -28,11 +28,13 @@ class Sim {
   // loop with no filter also counts as presses. Fast inputs latch a closure until the next read.
   press(n, ms) {
     const b = this.bench, f = this.f, counting = f.mode === "COUNT" && f.pin === n, bounce = b.bounce && ms > 30;
+    if (this.fast === "1" && f.deb > 0 && ms <= f.deb) { if (counting) this.cnt.edges += 1; return; }   // filtered out
     b.sw[n] = 1;
     if (counting) { this.cnt.edges += bounce ? 3 : 1; if (bounce && !f.deb && f.slow < 5) this.cnt.presses += 2; if (this.fast === "1" && f.deb > 0 && f.slow <= 200) this.cnt.latched = true; }
     setTimeout(() => { b.sw[n] = 0; }, ms || 120);
   }
   hold(n, v) { if (n === 1) this.bench.track = v; else { if (v && !this.bench.sw[n] && this.f.mode === "COUNT" && this.f.pin === n) this.cnt.edges += this.bench.bounce ? 3 : 1; this.bench.sw[n] = v; } }
+  // The pulse generator: ms is 10, or 25 with its pin 3 jumpered to GND.
   pulses(count, ms, period) { let i = 0; const go = () => { if (i++ >= count) return; this.press(4, ms); setTimeout(go, period); }; go(); }
   turn(counts) { this.bench.enc += counts; this.encDir = counts > 0 ? 1 : -1; }
   power(on) {

@@ -217,6 +217,7 @@ pre.out{background:var(--bg);border:1px solid var(--line);border-radius:8px;padd
   </div>
   <p class="msg" id="resmsg" role="status"></p>
   <div id="resin" hidden class="card"><label for="resta"><b>Paste results JSON, then Load</b></label><textarea id="resta" spellcheck="false"></textarea><div class="bar"><button class="btn pri" id="resgo" type="button">Load</button><button class="btn" id="rescan" type="button">Cancel</button></div></div>
+  <div id="simres" hidden class="card warn"></div>
   <div id="clrbox" hidden class="card warn"><p>Clear every result, value and note for this release on this browser? Copy the results first to keep them.</p><div class="bar"><button class="btn" id="clrgo" type="button">Clear results</button><button class="btn" id="clrcan" type="button">Keep them</button></div></div>
   <div class="card"><div class="scroll"><table class="tbl stack" id="restbl"></table></div></div>
   <div class="card"><h3>Before release</h3><ul class="chk" id="relchk"></ul></div>
@@ -438,8 +439,11 @@ function renderResults() {
   const p = proto(), r = run();
   $("#reshead").textContent = "Results, " + p.title;
   const ts = seqTests(); const fails = ts.filter(t => (r.t[t.id] || {}).res === "fail");
+  const simIds = ts.filter(t => (r.t[t.id] || {}).sim).map(t => t.id), sb = $("#simres");
+  sb.hidden = !simIds.length;
+  if (simIds.length) sb.innerHTML = `<p><b>${simIds.length} ${simIds.length === 1 ? "test has" : "tests have"} results from the Simulated Teensy:</b> ${esc(simIds.join(", "))}. They are marked as simulated in the export. Clear them before the bench run.</p><div class="bar"><button class="btn" id="clrsim" type="button">Clear simulated results</button></div>`;
   $("#resline").textContent = fails.length ? fails.length + " failed: " + fails.map(t => t.id).join(", ") + "." : ts.every(t => (r.t[t.id] || {}).res) ? "Every test has a result." : "Tests without a result show as not run.";
-  $("#restbl").innerHTML = "<thead><tr><th>Test</th><th>Result</th><th>Values</th><th>Notes</th></tr></thead><tbody>" + ts.map(t => { const x = r.t[t.id] || { v: {} }; const res = x.res || ""; return `<tr><td data-l="Test"><button type="button" class="linkb" data-go="${esc(t.id)}" style="border:0;background:none;padding:0;color:var(--acc);text-decoration:underline;cursor:pointer;text-align:left">${esc(t.id + " " + t.title)}</button></td><td data-l="Result" class="r ${res}">${res ? res[0].toUpperCase() + res.slice(1) : ""}</td><td data-l="Values">${esc(valText(t, x))}</td><td data-l="Notes">${esc(x.note || "")}</td></tr>`; }).join("") + "</tbody>";
+  $("#restbl").innerHTML = "<thead><tr><th>Test</th><th>Result</th><th>Values</th><th>Notes</th></tr></thead><tbody>" + ts.map(t => { const x = r.t[t.id] || { v: {} }; const res = x.res || ""; return `<tr><td data-l="Test"><button type="button" class="linkb" data-go="${esc(t.id)}" style="border:0;background:none;padding:0;color:var(--acc);text-decoration:underline;cursor:pointer;text-align:left">${esc(t.id + " " + t.title)}</button></td><td data-l="Result" class="r ${res}">${res ? res[0].toUpperCase() + res.slice(1) : ""}${x.sim ? " (simulated)" : ""}</td><td data-l="Values">${esc(valText(t, x))}</td><td data-l="Notes">${esc(x.note || "")}</td></tr>`; }).join("") + "</tbody>";
   r.rel = r.rel || {};
   $("#relchk").innerHTML = (p.release || []).map((s, k) => `<li class="${r.rel[k] ? "on" : ""}"><input type="checkbox" id="rl-${k}" data-rl="${k}"${r.rel[k] ? " checked" : ""}><label for="rl-${k}">${esc(s)}</label></li>`).join("");
 }
@@ -448,7 +452,7 @@ function markdown() {
   let m = `# me2110 ${p.title} bench test results\n\n`;
   [["Tester", i.tester], ["Board", i.board], ["Library", i.commit], ["Sandbox", i.sandbox], ["Started", i.date || r.started], ["Exported", nowStamp()]].forEach(([k, v]) => { if (v) m += `- ${k}: ${v}\n`; });
   m += "\n| Test | Result | Values | Notes |\n|---|---|---|---|\n";
-  seqTests().forEach(t => { const x = r.t[t.id] || { v: {} }; m += `| ${cell(t.id + " " + t.title)} | ${x.res ? x.res[0].toUpperCase() + x.res.slice(1) : "Not run"} | ${cell(valText(t, x))} | ${cell(x.note)} |\n`; });
+  seqTests().forEach(t => { const x = r.t[t.id] || { v: {} }; m += `| ${cell(t.id + " " + t.title)} | ${x.res ? x.res[0].toUpperCase() + x.res.slice(1) : "Not run"}${x.sim ? " (simulated)" : ""} | ${cell(valText(t, x))} | ${cell(x.note)} |\n`; });
   const rel = p.release || []; if (rel.length) { m += "\n## Before release\n\n"; rel.forEach((s, k) => m += `- [${(r.rel || {})[k] ? "x" : " "}] ${s}\n`); }
   return m;
 }
@@ -498,6 +502,7 @@ document.addEventListener("click", e => {
     case "resgo": try { const o = JSON.parse($("#resta").value); if (!o.run || !o.run.t) throw 0; if (o.protocol && o.protocol !== pid) { flash("#resmsg", "Those results belong to " + o.protocol + ". Open that release first."); break; } all[pid] = o.run; save(); $("#resin").hidden = true; renderAll(); flash("#resmsg", "Results loaded."); } catch (x) { flash("#resmsg", "That is not a results file from this page."); } break;
     case "clr": $("#clrbox").hidden = false; break;
     case "clrcan": $("#clrbox").hidden = true; break;
+    case "clrsim": { const t = run().t; Object.keys(t).forEach(id => { if (t[id].sim) delete t[id]; }); save(); renderAll(); flash("#resmsg", "Simulated results cleared."); break; }
     case "clrgo": delete all[pid]; save(); $("#clrbox").hidden = true; renderAll(); flash("#resmsg", "Cleared."); break;
     case "cpproto": copy(JSON.stringify(proto(), null, 1), "#pmsg"); break;
     case "pastep": $("#pin").hidden = false; $("#pta").focus(); break;
