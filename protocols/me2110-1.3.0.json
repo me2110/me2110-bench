@@ -6,8 +6,8 @@
   "intro": "First hardware run of the me2110 v1.3.0 draft: the competitionMode() repeat fix and SD card logging, timer-sampled switches and range sensor reads that do not wait (library main branch, ME2110_FAST_INPUTS). Every v1.2.0 behavior is rechecked. Most tests in Parts B to E run automated: upload ME2110_Bench.ino, connect the Teensy on the Run page, and the runner prompts each action and checks what the firmware reports. About 4 hours with the bench wired, split into two sessions.",
   "files": [
     [
-      "me2110-1.3.0-draft.zip",
-      "The library, built from the sd-logging branch"
+      "me2110 main branch ZIP",
+      "The library under test: github.com/me2110/me2110, Code > Download ZIP from main (commit 1f6c31f or later)"
     ],
     [
       "firmware/ME2110_Bench/ME2110_Bench.ino",
@@ -118,7 +118,8 @@
           "why": "Removes v1.2.0 so the IDE cannot build the old library by mistake.",
           "steps": [
             "Delete the v1.2.0 me2110 folder from Documents/Arduino/libraries.",
-            "Sketch > Include Library > Add .ZIP Library, pick me2110-1.3.0-draft.zip.",
+            "On github.com/me2110/me2110, main branch: Code > Download ZIP.",
+            "Sketch > Include Library > Add .ZIP Library, pick that ZIP.",
             "Restart the IDE."
           ],
           "pass": [
@@ -136,6 +137,11 @@
             {
               "k": "tdy",
               "l": "Teensyduino",
+              "text": true
+            },
+            {
+              "k": "commit",
+              "l": "Library commit",
               "text": true
             }
           ]
