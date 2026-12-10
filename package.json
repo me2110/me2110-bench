@@ -1,0 +1,11 @@
+{
+  "name": "me2110-bench",
+  "version": "0.1.0",
+  "description": "Bench test runner for me2110 firmware releases",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "build": "node build.js",
+    "test": "node tests/test_protocols.js"
+  }
+}
