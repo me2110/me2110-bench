@@ -148,7 +148,34 @@ textarea{width:100%;min-height:84px;border:1px solid var(--line);border-radius:8
 .dg text{paint-order:stroke;stroke:var(--bg);stroke-width:3px;stroke-linejoin:round}
 .dg .bdtxt{stroke:var(--sheet)}
 </style>
+<style>
+.linkbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;background:var(--sheet);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:0 0 16px}
+.ldot{width:12px;height:12px;border-radius:50%;background:var(--skip);flex:none}
+.ldot.on{background:var(--good);box-shadow:0 0 0 4px color-mix(in srgb,var(--good) 25%,transparent)}.ldot.wait{background:var(--gold)}
+.lst{flex:1 1 300px;font-size:14.5px}
+.lbtns{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.simtog{font-size:14px;display:inline-flex;align-items:center;gap:6px;min-height:44px}
+.simtog input{width:18px;height:18px}
+.llog{flex:1 1 100%;font-size:13.5px}.llog pre{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px;max-height:200px;overflow:auto;font:12px/1.45 var(--mono);margin:6px 0 0;white-space:pre-wrap}
+.auto{border-color:color-mix(in srgb,var(--acc) 45%,var(--line))}
+.prompt{background:var(--accw);border-radius:10px;padding:14px 16px}
+.ptext{font-size:clamp(19px,2.2vw,24px);font-weight:650;line-height:1.25;margin:0 0 6px;color:var(--acc)}
+.plive{font:500 16px var(--mono);margin:0 0 6px}
+.alog ul{list-style:none;margin:6px 0 0;padding:0;font-size:14px;max-height:280px;overflow:auto}
+.alog li{padding:3px 8px;border-radius:6px}.alog li.ok{color:var(--good)}.alog li.no{color:var(--bad);background:var(--badw)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.simpanel{background:var(--sheet);border:2px dashed var(--gold);border-radius:12px;margin:-6px 0 16px}
+.simpanel summary{padding:10px 14px;font-weight:650;cursor:pointer;min-height:44px}
+.simg{display:flex;flex-wrap:wrap;gap:8px;padding:0 14px 14px;font-size:14px}
+.simg label{display:flex;align-items:center;gap:6px;flex:1 1 230px}
+.simg input[type=range]{flex:1}
+.simg select{min-height:36px;border-radius:8px;border:1px solid var(--line);background:var(--bg);padding:0 6px}
+.simg .btn{min-height:38px;padding:0 12px}
+.simsw{display:flex;flex-wrap:wrap;gap:6px}
+</style>
 <section class="view" id="v-run" aria-labelledby="ttitle">
+  <div id="linkbar" class="linkbar"></div>
+  <div id="simpanel" class="simpanel" hidden></div>
   <div class="jump"><label class="sr" for="jsel">Jump to test</label><select id="jsel"></select></div>
   <div id="test"></div>
 </section>
@@ -302,6 +329,7 @@ function renderTest() {
   <p class="why">${esc(t.why || "")}</p>
   ${t.warn ? `<div class="warn">${esc(t.warn)}</div>` : ""}${t.changed ? `<div class="chg"><b>Changed in this release.</b> ${esc(t.changed)}</div>` : ""}
   ${guidesHtml(t.guides, true)}
+  ${Auto.cardHtml(t)}
   <div class="cols"><div>
     <div class="card"><h3>Steps</h3><ul class="chk">${steps}</ul>${tmrs}</div>
   </div><div>
@@ -405,7 +433,7 @@ function renderSetup() {
   $("#sessions").innerHTML = "<thead><tr><th>Session</th><th>Parts</th></tr></thead><tbody>" + (p.sessions || []).map(s => `<tr><td data-l="Session">${esc(s.name)}</td><td data-l="Parts">${s.parts.map(id => { const pt = p.parts.find(x => x.id === id); return esc(pt ? pt.id + " " + pt.title : id); }).join(", ")}</td></tr>`).join("") + "</tbody>";
 }
 
-function valText(t, r) { return (t.rec || []).filter(f => (r.v[f.k] ?? "") !== "").map(f => f.l + " " + r.v[f.k] + (f.u ? " " + f.u : "") + (check(f, r.v[f.k]) === "out" ? " (outside " + limText(f) + ")" : "")).join("; "); }
+function valText(t, r) { const auto = (r.log || []).length ? `; automated checks ${r.log.filter(x => x[0] === "✓").length} passed, ${r.log.filter(x => x[0] === "✗").length} failed` : ""; return (t.rec || []).filter(f => (r.v[f.k] ?? "") !== "").map(f => f.l + " " + r.v[f.k] + (f.u ? " " + f.u : "") + (check(f, r.v[f.k]) === "out" ? " (outside " + limText(f) + ")" : "")).join("; ") + auto; }
 function renderResults() {
   const p = proto(), r = run();
   $("#reshead").textContent = "Results, " + p.title;
@@ -433,7 +461,7 @@ function renderAll() {
   const v = (location.hash || "#run").slice(1), view = ["run", "setup", "results", "protocols"].includes(v) ? v : "run";
   document.querySelectorAll(".view").forEach(s => s.hidden = s.id !== "v-" + view);
   document.querySelectorAll(".tabs a").forEach(a => a.setAttribute("aria-current", a.id === "tab-" + view ? "page" : "false"));
-  renderTest(); renderTop(); renderSide();
+  renderTest(); renderTop(); renderSide(); Auto.renderBar(); Auto.renderSim();
   if (view === "setup") renderSetup(); if (view === "results") renderResults(); if (view === "protocols") renderProtos();
 }
 function flash(el, s) { const m = $(el); m.textContent = s; setTimeout(() => { if (m.textContent === s) m.textContent = ""; }, 4000); }
@@ -443,8 +471,12 @@ function validProto(o) { return o && typeof o.id === "string" && typeof o.title 
 function addProto(text) { let o; try { o = JSON.parse(text); } catch (e) { flash("#pmsg", "That is not valid JSON."); return; } if (!validProto(o)) { flash("#pmsg", "Missing id, title or parts with tests."); return; }
   protos = protos.filter(p => p.id !== o.id).concat(o); store.set("bench:protos", protos.filter(p => !BUILT_IDS.includes(p.id))); pid = o.id; save(); $("#pin").hidden = true; flash("#pmsg", "Loaded " + o.title + "."); renderAll(); }
 
+const run_cur = () => run().cur;
+/*__AUTO__*/
 document.addEventListener("click", e => {
   const b = e.target.closest("button,[data-go]"); if (!b) return;
+  if (b.dataset.auto !== undefined) { Auto.click(b); return; }
+  if (Auto.simButton(b)) return;
   if (b.dataset.go) { go(b.dataset.go, true); return; }
   if (b.dataset.r) { const r = tr(run().cur); r.res = r.res === b.dataset.r ? "" : b.dataset.r; r.at = nowStamp(); save(); renderAll(); const nb = document.querySelector(`[data-r="${b.dataset.r}"]`); nb && nb.focus(); return; }
   if (b.dataset.step) { const seq = seqTests(), i = seq.findIndex(t => t.id === run().cur) + +b.dataset.step; if (seq[i]) go(seq[i].id, true); return; }
@@ -475,6 +507,7 @@ document.addEventListener("click", e => {
 });
 document.addEventListener("change", e => {
   const el = e.target, r = run();
+  if (Auto.change(el, "change")) return;
   if (el.dataset.s !== undefined) { tr(r.cur).s[el.dataset.s] = el.checked; el.closest("li").classList.toggle("on", el.checked); save(); renderSide(); }
   else if (el.dataset.c !== undefined) { tr(r.cur).c[el.dataset.c] = el.checked; el.closest("li").classList.toggle("on", el.checked); save(); renderSide(); }
   else if (el.dataset.rl !== undefined) { r.rel = r.rel || {}; r.rel[el.dataset.rl] = el.checked; el.closest("li").classList.toggle("on", el.checked); save(); }
@@ -484,6 +517,7 @@ document.addEventListener("change", e => {
 });
 document.addEventListener("input", e => {
   const el = e.target, r = run();
+  if (el.dataset.sim !== undefined) { Auto.change(el, "input"); return; }
   if (el.dataset.v !== undefined) { const t = seqTests().find(x => x.id === r.cur), f = t.rec.find(x => x.k === el.dataset.v); tr(r.cur).v[f.k] = el.value; save();
     const box = el.closest(".rf"), st = check(f, el.value), lt = limText(f); box.className = "rf " + st; const lim = box.querySelector(".lim"); if (lim) lim.textContent = (st === "out" ? "Outside limit, " : st === "ok" ? "Within limit, " : "Limit: ") + lt; renderSide(); }
   else if (el.id === "note") { tr(r.cur).note = el.value; save(); }

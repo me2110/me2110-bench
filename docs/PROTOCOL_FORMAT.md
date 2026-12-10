@@ -43,6 +43,8 @@ One JSON file per release in `protocols/`. `tests/test_protocols.js` checks ever
 | `timers` | no | `[{ "l": "Card run", "s": 120 }]` countdowns under the steps |
 | `rec` | no | Values to record, see below |
 | `guides` | no | Guide ids, for example `["pulsegen"]`. Each opens above the steps. |
+| `auto` | no | Automated steps: `{ "r": "<routine>", ...parameters }`. See below. |
+| `sdfile` | no | RUN file reader: `{ "files": [{ "button", "label", "map", "pass" }] }`. See below. |
 
 ## Record field
 
@@ -73,3 +75,33 @@ A guide explains a bench setup used by one or more tests. It shows on the Setup 
 | `notes` | Side notes: safety, alternatives, troubleshooting |
 
 Diagrams are drawn in the template, not in protocol files, so protocol text is always escaped and never becomes markup. To add one, add an entry to `DIAGRAMS` with a `label` (read by screen readers), a `wide` SVG and a `nar` SVG for screens under 600 px. `npm test` fails if a guide names a diagram that does not exist.
+
+## Automated steps
+
+`auto.r` names a routine in `src/auto.js` (the `R` table). The other fields are that routine's parameters. Values a routine records go to the test's `rec` fields by key, and pass lines are ticked by index. `npm test` fails if a routine, field or pass line does not exist.
+
+| Routine | Needs | What it does | Parameters |
+|---|---|---|---|
+| `inputs` | bench | Each input closed and released, encoder lines, pot sweep | |
+| `outputs` | bench | Each motor and MOSFET, with pin readback and a yes or no from the tester | |
+| `args` | bench | Out-of-range motor, pin, direction and speed | |
+| `gate` | bench | Competition gate: blocked start, follows the track, flicks, restores the last command | `c17`, `closures`, `deb` |
+| `fallback` | bench | Every IntervalTimer taken: gate and switch filter fall back to library calls | |
+| `count` | bench | Presses or pulses on one input with a set filter and loop delay | `phases`: `say`, `pin`, `deb`, `slow`, `k`, `k0`, `raw`, `target`, `auto`, `optional`, `card`, `fast`, `pass`, `eq` / `gt` / `lt`, `label` |
+| `resync` | bench | First read after a long gap returns the current state | |
+| `encoder` | bench | Counts per revolution, direction, no lost counts | |
+| `rate` | bench | Passes of loop() per second with both range sensors read | |
+| `range` | bench | Ultrasonic or LIDAR at set distances, open space, unplugged, recovery | `sensor`, `points`, `open`, `rt`, `lr`, `ps`, `ps0`, `unplug`, `cold`, `restart` |
+| `sdboot` | bench | Restart and read the SD card check message | `prompt`, `expect` (`none`, `exfat`), `k` |
+| `sdfull` | bench | Time until the file-full message, robot keeps running | |
+| `cardpull` | bench | Largest gap between library calls after pulling or tapping the card | |
+| `timeline` | telemetry | Generated Timeline sketch: flick, hold open, brown-out | |
+| `telemon` | telemetry | Frame rate, dropped frames, call spacing | `phases` (`say`, `a`), `fps`, `drop` |
+
+`k0` and `ps0` name v1.2.0 comparison fields. On a build that reports fast inputs 0, only those are recorded and no pass line changes.
+
+A new routine goes in `src/auto.js`, a matching behavior in `src/sim.js`, and a prompt handler in `tests/e2e_sim.py`.
+
+## RUN file reader
+
+Each entry in `sdfile.files` adds a button that reads a RUN file. `map` sends parsed values to record fields: `mount_ms`, `erase_ms`, `wmax_us` (largest), `gapmax` (largest), `hi` (largest), `busy`, `over`, `trimmed` (size from the open line), `growth` (KB/s), `closures` (track closures in the snapshots), `seconds`, `bytes`. `pass` entries tick a pass line: `{ "i": 0, "f": "over", "eq": 0 }`, with `max` or presence instead of `eq`.

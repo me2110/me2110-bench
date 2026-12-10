@@ -6,6 +6,7 @@ let fails = 0;
 const bad = (f, m) => { fails++; console.log('FAIL', f + ':', m); };
 const ids = new Set();
 const template = fs.readFileSync(path.join(__dirname, '..', 'src/template.html'), 'utf8');
+const autoSrc = fs.readFileSync(path.join(__dirname, '..', 'src/auto.js'), 'utf8');
 for (const f of fs.readdirSync(dir).filter(x => x.endsWith('.json'))) {
   let p;
   try { p = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')); } catch (e) { bad(f, 'not valid JSON'); continue; }
@@ -32,6 +33,18 @@ for (const f of fs.readdirSync(dir).filter(x => x.endsWith('.json'))) {
         if (r.min !== undefined && r.max !== undefined && r.min > r.max) bad(f, t.id + ' ' + r.k + ' min above max');
       }
       for (const m of t.timers || []) if (!m.l || !(m.s > 0)) bad(f, t.id + ' timer needs l and s');
+      if (t.auto) {
+        if (!t.auto.r || !new RegExp('\\n  ' + t.auto.r + ': \\{ needs').test(autoSrc)) bad(f, t.id + ' names unknown routine ' + (t.auto && t.auto.r));
+        const recKeys = new Set((t.rec || []).map(r => r.k)), np = (t.pass || []).length;
+        const refs = JSON.stringify(t.auto).match(/"(k|k0|raw|rt|lr|ps|ps0|low|recover|a)":"[^"]+"/g) || [];
+        for (const r of refs) { const k = r.split(':')[1].replace(/"/g, ''); if (!recKeys.has(k)) bad(f, t.id + ' automation records into missing field ' + k); }
+        const passes = JSON.stringify(t.auto).match(/"(pass|follow|same|recoverPass)":\d+/g) || [];
+        for (const x of passes) if (+x.split(':')[1] >= np) bad(f, t.id + ' automation ticks missing pass line ' + x);
+      }
+      if (t.sdfile) for (const sf of t.sdfile.files || []) {
+        for (const k of Object.values(sf.map || {})) if (!(t.rec || []).some(r => r.k === k)) bad(f, t.id + ' RUN file reader records into missing field ' + k);
+        for (const c of sf.pass || []) if (c.i >= (t.pass || []).length) bad(f, t.id + ' RUN file reader ticks missing pass line ' + c.i);
+      }
     }
   }
   const gids = new Set();
@@ -48,8 +61,8 @@ for (const f of fs.readdirSync(dir).filter(x => x.endsWith('.json'))) {
   if (/[–—]/.test(text)) bad(f, 'contains an en or em dash');
   console.log(fails ? '' : 'ok', f, testIds.size, 'tests');
 }
-// the built page must parse
-const html = fs.readFileSync(path.join(__dirname, '..', 'src/template.html'), 'utf8');
+// the built page must parse (run node build.js first)
+const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
 const js = html.match(/<script>([\s\S]*)<\/script>\s*<\/body>/);
 try { new Function(js[1]); } catch (e) { bad('src/template.html', 'script does not parse: ' + e.message); }
 if (fails) { console.log(fails, 'failure(s)'); process.exit(1); } else console.log('all protocol checks passed');

@@ -6,3 +6,6 @@
 - Keep the localStorage keys (`bench:runs`, `bench:pid`, `bench:protos`) and the results JSON shape stable. Results must survive page updates.
 - Text: no en or em dashes, sentence case, manual-like and concise. Minimize "you".
 - One self-contained HTML file. No libraries beyond Google Fonts. Values from protocol files are escaped before they reach the page.
+- Automation: routines live in `src/auto.js`, the stand-in Teensy in `src/sim.js`, the firmware in `firmware/ME2110_Bench/`. A change to the firmware protocol changes all three. After any change, `node build.js`, `npm test`, then `python3 tests/e2e_sim.py` (and `FAST=0` for comparison fields).
+- The runner must never send a plain-text byte before the bench firmware's HELLO: other sketches never read Serial, and a stray byte blocks the library's telemetry commands.
+- The simulated Teensy mirrors the library's documented behavior. It is for rehearsal and tests, never a stand-in for a hardware result.

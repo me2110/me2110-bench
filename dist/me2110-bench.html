@@ -148,7 +148,34 @@ textarea{width:100%;min-height:84px;border:1px solid var(--line);border-radius:8
 .dg text{paint-order:stroke;stroke:var(--bg);stroke-width:3px;stroke-linejoin:round}
 .dg .bdtxt{stroke:var(--sheet)}
 </style>
+<style>
+.linkbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;background:var(--sheet);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:0 0 16px}
+.ldot{width:12px;height:12px;border-radius:50%;background:var(--skip);flex:none}
+.ldot.on{background:var(--good);box-shadow:0 0 0 4px color-mix(in srgb,var(--good) 25%,transparent)}.ldot.wait{background:var(--gold)}
+.lst{flex:1 1 300px;font-size:14.5px}
+.lbtns{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.simtog{font-size:14px;display:inline-flex;align-items:center;gap:6px;min-height:44px}
+.simtog input{width:18px;height:18px}
+.llog{flex:1 1 100%;font-size:13.5px}.llog pre{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px;max-height:200px;overflow:auto;font:12px/1.45 var(--mono);margin:6px 0 0;white-space:pre-wrap}
+.auto{border-color:color-mix(in srgb,var(--acc) 45%,var(--line))}
+.prompt{background:var(--accw);border-radius:10px;padding:14px 16px}
+.ptext{font-size:clamp(19px,2.2vw,24px);font-weight:650;line-height:1.25;margin:0 0 6px;color:var(--acc)}
+.plive{font:500 16px var(--mono);margin:0 0 6px}
+.alog ul{list-style:none;margin:6px 0 0;padding:0;font-size:14px;max-height:280px;overflow:auto}
+.alog li{padding:3px 8px;border-radius:6px}.alog li.ok{color:var(--good)}.alog li.no{color:var(--bad);background:var(--badw)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.simpanel{background:var(--sheet);border:2px dashed var(--gold);border-radius:12px;margin:-6px 0 16px}
+.simpanel summary{padding:10px 14px;font-weight:650;cursor:pointer;min-height:44px}
+.simg{display:flex;flex-wrap:wrap;gap:8px;padding:0 14px 14px;font-size:14px}
+.simg label{display:flex;align-items:center;gap:6px;flex:1 1 230px}
+.simg input[type=range]{flex:1}
+.simg select{min-height:36px;border-radius:8px;border:1px solid var(--line);background:var(--bg);padding:0 6px}
+.simg .btn{min-height:38px;padding:0 12px}
+.simsw{display:flex;flex-wrap:wrap;gap:6px}
+</style>
 <section class="view" id="v-run" aria-labelledby="ttitle">
+  <div id="linkbar" class="linkbar"></div>
+  <div id="simpanel" class="simpanel" hidden></div>
   <div class="jump"><label class="sr" for="jsel">Jump to test</label><select id="jsel"></select></div>
   <div id="test"></div>
 </section>
@@ -227,7 +254,7 @@ pre.out{background:var(--bg);border:1px solid var(--line);border-radius:8px;padd
 
 <script>
 {
-const BUILT = [{"id":"me2110-1.3.0","title":"v1.3.0","library":"1.3.0","date":"2026-12-10","intro":"First hardware run of the me2110 v1.3.0 draft: timer-sampled switches, range sensor reads that do not wait, the competitionMode() repeat fix and SD card logging. Every v1.2.0 behavior is rechecked. About 4.5 hours with the bench wired, split into two sessions.","files":[["me2110-1.3.0-draft.zip","The library, built from the sd-logging branch"],["me2110_BenchTest.ino","Every library function from the Serial Monitor, one letter per test"],["me2110_Telemetry.ino","File > Examples > me2110"],["Inputs_Bench.ino","Part C. Prints passes/s, presses on switch 4, ultrasonic and LIDAR once per second"],["SD_Pulse_Count.ino","Part D, test D.4"],["sketches/Pulse_Generator/Pulse_Generator.ino","Second board (Teensy or any Arduino): 200 switch closures of 10 ms, 500 ms apart, starting 5 s after power-up"],["logic-sandbox-draft.html","Logic Sandbox v0.6 preview, opened in Chrome"],["State Builder draft","From the robustness-fixes branch, for Part E and the four-machine sketch"]],"wiring":[["#0 TRACK","Toggle switch (stands in for the track)"],["#4 Motors","Motor 1, Motor 2"],["#6 OUT","Indicator LED or small load on DO1 to DO4"],["#7 Encoder","Encoder, turned by hand. Input 2 is encoder line A."],["#8 SPI","Momentary switches on inputs 4, 5, 6, 7"],["#9 US","Ultrasonic sensor (RCWL-1601)"],["#11 A0/A1","Momentary switches on inputs 8, 9"],["#12 POT","Potentiometer"],["#13 LIDAR","VL53L0X sensor"]],"extras":["Tape measure and a flat target about 20 × 20 cm","USB cable and the 12 V DC supply used at competition","Card A: name-brand FAT32 microSD, 16 or 32 GB. Card B: the cheapest card available, FAT32. Card C: 64 GB or larger, left as exFAT.","A fourth FAT32 card, freshly formatted, for the power-cut test","Second Teensy and a spare driver board for the pulse generator, plus two jumper wires. See Pulse generator wiring below."],"sessions":[{"name":"Session 1, about 2.5 h","parts":["A","C","B"]},{"name":"Session 2, about 2 h","parts":["D","E","F"]}],"parts":[{"id":"A","title":"Install and compile","intro":"Confirms the draft installs and every configuration builds.","tests":[{"id":"A.1","title":"Install","min":5,"why":"Removes v1.2.0 so the IDE cannot build the old library by mistake.","steps":["Delete the v1.2.0 me2110 folder from Documents/Arduino/libraries.","Sketch > Include Library > Add .ZIP Library, pick me2110-1.3.0-draft.zip.","Restart the IDE."],"pass":["library.properties reads version=1.3.0","me2110_config.h lists ME2110_TELEMETRY, ME2110_SDLOG, ME2110_SDLOG_PREALLOC and ME2110_FAST_INPUTS","File > Examples > me2110 lists me2110_Telemetry","Teensyduino is 1.59 or later"],"rec":[{"k":"ide","l":"Arduino IDE","text":true},{"k":"tdy","l":"Teensyduino","text":true}]},{"id":"A.2","title":"Compile every sketch","min":10,"why":"Compiler warnings set to All. Board: Teensy 4.1. USB Type: Serial.","steps":["Verify me2110_BenchTest.ino.","Verify me2110_Telemetry.ino.","Verify Inputs_Bench.ino.","Verify SD_Pulse_Count.ino.","Generate Full robot (four machines) with Telemetry checked in the State Builder and verify it.","Generate one Timeline example from the State Builder draft and verify it."],"pass":["All six compile with no errors","No warnings point into the library"],"rec":[{"k":"fl","l":"BenchTest flash","u":"bytes"},{"k":"ram","l":"BenchTest RAM","u":"bytes"}]},{"id":"A.3","title":"Configuration matrix","min":15,"why":"Each switch in me2110_config.h must build on its own. Change one value, verify me2110_BenchTest.ino and me2110_Telemetry.ino, record, set it back.","steps":["ME2110_SDLOG 0. Verify both. Record memory.","ME2110_FAST_INPUTS 0. Verify both.","ME2110_TELEMETRY 0. Verify both. Note whether it builds or stops with a plain message that SD logging needs telemetry.","ME2110_TELEMETRY 0 and ME2110_SDLOG 0. Verify both. Record memory.","Restore all four defaults and verify BenchTest once more."],"pass":["Every setting builds or stops with a plain message","SDLOG 0 saves about 33 KB RAM (the 32 KB buffer) against A.2","Both off lands close to the v1.2.0 telemetry-free build","After restoring, flash and RAM match A.2 exactly"],"rec":[{"k":"sfl","l":"SDLOG 0 flash","u":"bytes"},{"k":"sram","l":"SDLOG 0 RAM","u":"bytes"},{"k":"t0","l":"TELEMETRY 0 alone","text":true},{"k":"bfl","l":"Both 0 flash","u":"bytes"},{"k":"bram","l":"Both 0 RAM","u":"bytes"}]},{"id":"A.4","title":"Wrong type in watch()","min":3,"why":"Repeat of v1.2.0 test 1.3.","steps":["In a copy of me2110_Telemetry.ino add String note; above setup() and robot.watch(\"note\", note); inside it.","Verify, then delete both lines."],"pass":["Compiling stops with: robot.watch() takes a global number, bool or enum variable, not a String, array or struct."]}]},{"id":"C","title":"Switches and range sensors","intro":"Bench tests 11 to 17. Run before regression: these changes reach every sketch. If this part misbehaves, set ME2110_FAST_INPUTS 0, record what failed, and continue.","tests":[{"id":"C.11","title":"Build and start","min":5,"why":"Baseline loop rate for the rest of Part C.","steps":["Upload Inputs_Bench.ino as written, both sensors plugged in, a switch on input 4.","Watch the Serial Monitor for 10 s."],"pass":["A line prints every second","Both readings are plausible","passes/s is in the tens of thousands or higher"],"rec":[{"k":"ps","l":"passes/s","u":"/s","min":10000}]},{"id":"C.12","title":"Short presses with a slow loop","min":15,"why":"The test for the 10 ms closure question. With loop() reading about 10 times per second, a held closure must still be counted.","steps":["Set SLOW_LOOP_MS = 100 and upload.","Tap switch 4 exactly 20 times, as briefly as possible, about one per second. Record presses.","Set ME2110_FAST_INPUTS 0, upload, repeat the 20 taps. Record. Set it back to 1.","Optional: wire the pulse generator (guide above), run once with the default build, record the count."],"pass":["Default build counts 20","With the pulse generator, the default build counts 200"],"rec":[{"k":"d","l":"Default build","u":"/ 20","eq":20},{"k":"o","l":"v1.2.0 inputs","u":"/ 20"},{"k":"p","l":"Pulses, default","u":"/ 200","eq":200}],"guides":["pulsegen"]},{"id":"C.13","title":"Bounce, with and without the filter","min":5,"why":"Raw reads must stay raw so students still meet bounce.","steps":["SLOW_LOOP_MS = 0, DEBOUNCE_MS = 0. Upload. Press and release switch 4 slowly 20 times. Record.","DEBOUNCE_MS = 5. Upload. Repeat."],"pass":["Raw count is above 20 on a switch that bounces","Filtered count is exactly 20"],"rec":[{"k":"raw","l":"Raw","u":"/ 20"},{"k":"f","l":"5 ms window","u":"/ 20","eq":20}]},{"id":"C.14","title":"A press while the sketch is not looking","min":4,"why":"A tap between reads is not reported later. This keeps a bump during setup from turning into a press once the match starts.","steps":["Keep DEBOUNCE_MS = 5. Set SLOW_LOOP_MS = 500 and upload.","Tap switch 4 briefly 10 times."],"pass":["presses is well under 10"],"rec":[{"k":"n","l":"Presses","u":"/ 10","max":5}]},{"id":"C.15","title":"Ultrasonic","min":12,"why":"Reads no longer wait for the echo, and the echo pin now has a pull-down.","steps":["SLOW_LOOP_MS = 0. Flat target at 10, 50 and 100 cm by tape. Record each.","Point at open space. Record the reading and passes/s.","Unplug the sensor connector. Record the reading and passes/s. Plug it back in.","ME2110_FAST_INPUTS 0, upload, open space again, record passes/s. Set it back to 1."],"pass":["Within 2 cm of the tape at all three distances","Readings follow the target within about 0.2 s","Open space reads -1 with passes/s unchanged from C.11","Unplugged reads a steady -1, never a random distance, and recovers when plugged in","v1.2.0 build drops to about 30 passes/s in open space, default build does not"],"rec":[{"k":"a","l":"10 cm","u":"cm","min":8,"max":12},{"k":"b","l":"50 cm","u":"cm","min":48,"max":52},{"k":"c","l":"100 cm","u":"cm","min":98,"max":102},{"k":"o","l":"Open space","eq":-1},{"k":"un","l":"Unplugged","eq":-1},{"k":"ps","l":"passes/s open","u":"/s"},{"k":"old","l":"v1.2.0 passes/s open","u":"/s"}]},{"id":"C.16","title":"LIDAR","min":12,"why":"Reads no longer wait, and a lost sensor is retried once per second.","timers":[{"l":"Unplugged wait","s":5}],"steps":["Target at 100, 300 and 600 mm. Record each.","Point at open space. Record the reading (8190 expected) and passes/s.","Unplug the sensor. Record the reading and the lowest passes/s. Wait 5 s, plug back in, time the recovery.","Power up with the LIDAR unplugged, then plug it in. Time the recovery."],"pass":["Within 10% of the tape","Follows the target within about 0.1 s","Plugged in, passes/s matches C.11","Reading returns within about 2 s of plugging in, both cases, with no power cycle"],"rec":[{"k":"a","l":"100 mm","u":"mm","min":90,"max":110},{"k":"b","l":"300 mm","u":"mm","min":270,"max":330},{"k":"c","l":"600 mm","u":"mm","min":540,"max":660},{"k":"o","l":"Open space","u":"mm"},{"k":"lo","l":"Lowest passes/s unplugged","u":"/s"},{"k":"rec","l":"Recovery","u":"s","max":2},{"k":"rec2","l":"Recovery from cold start","u":"s","max":2}]},{"id":"C.17","title":"Competition mode with the shared timer","min":8,"why":"Switch sampling and the competition gate now share one timer. Also checks the competitionMode() repeat fix (robustness item 2).","steps":["Upload me2110_Telemetry.ino (debounceInputs(10) and competitionMode(true)).","Close the track: motor runs. Open it: motor stops at once. Five times.","Hold the bumper switch, then close the track.","Add robot.competitionMode(true); as the first line of loop(), upload, repeat the five closures."],"pass":["Outputs follow the track every time","With competitionMode(true) in loop() the motor still runs, same as without it"]}]},{"id":"B","title":"Regression","intro":"Upload me2110_BenchTest.ino with the slot empty. Send x between tests. Expected behavior is v1.1.0 and v1.2.0 unless marked as changed.","tests":[{"id":"B.1","title":"Inputs (i)","min":5,"why":"v1.1.0 test 2.2.","steps":["Send i.","Close each input one at a time: track, then switches 4 to 9.","Turn the encoder shaft slowly.","Sweep the pot end to end."],"pass":["Each input reads 1 only while closed, every idle input reads 0","Inputs 2 and 3 alternate as the shaft moves","Pot runs smoothly from near 0 to near 1023"],"rec":[{"k":"pmin","l":"Pot min"},{"k":"pmax","l":"Pot max"}]},{"id":"B.2","title":"Outputs (o)","min":4,"why":"v1.1.0 test 2.3. 11 steps, 2 s each.","steps":["Send o and watch each named step."],"pass":["Each step matches its line","D23 and D22 solid in forward, blinking about 5 times per second in reverse"]},{"id":"B.3","title":"Argument checks (a)","min":3,"why":"v1.1.0 test 2.4. 8 checks, 3 s each.","steps":["Send a."],"pass":["All 8 behave as printed: out-of-range pin or motor does nothing, dir 0 stops, speed 300 matches 255"]},{"id":"B.4","title":"Competition gate (g)","min":5,"why":"v1.1.0 test 2.5. The gate now shares its timer with switch sampling.","changed":"Shared timer in v1.3.0. Expected behavior is unchanged.","steps":["Track open, send g: Motor 1 and DO1 stay off.","Close the track: both on with no visible delay.","Open the track: both off with no command sent.","Close the track: both back on by themselves.","Flick the track open and closed as fast as possible.","Send 0, then open and close the track: both stay off.","Send 1 with the track closed, then x."],"pass":["Gate starts blocked","Outputs follow the track with no command sent","A fast flick gives at most a short pause, never stuck off","Gate restores the last command, including off"]},{"id":"B.5","title":"Gate fallback (f)","min":5,"why":"v1.1.0 test 2.6. All four IntervalTimers taken, so the gate falls back to updating inside output calls.","changed":"Switch sampling also needs that timer in v1.3.0. Record anything different from v1.1.0, including switch reads while the timers are taken.","steps":["Send f: monitor prints IntervalTimers taken by this sketch: 4.","Close the track: outputs stay off.","Send p so moveMotor() runs every pass: Motor 1 and DO1 on.","Open the track: both off.","Send p again, then close the track: both stay off until p is sent again.","Send x."],"pass":["Every step as in v1.1.0","Timers released after x"],"rec":[{"k":"diff","l":"Differences seen","text":true}]},{"id":"B.6","title":"Debounce (d)","min":3,"why":"v1.1.0 test 2.7.","steps":["Send d. Press switch 4 exactly 10 times at a normal pace."],"pass":["Press count ends at 10"],"rec":[{"k":"n","l":"Presses","eq":10},{"k":"raw","l":"Raw edges"}]},{"id":"B.7","title":"Debounce resync (r)","min":3,"why":"v1.1.0 test 2.8. Sampling moved to the timer, so this is the check that a first read is still fresh.","steps":["Switch 5 open, send r: readButton(5) = 0.","Hold switch 5 closed, send r: 1 on this first read.","Release, send r: 0."],"pass":["No stale value on any read"]},{"id":"B.8","title":"Encoder (e)","min":6,"why":"v1.1.0 test 2.9. Mark a start position on the shaft.","steps":["Send e, turn forward a little: count rises, dir 1.","Turn exactly one revolution forward. Record the change.","One revolution back: count returns, dir -1.","Stop: dir stays -1.","Spin back and forth, return to the mark: same count."],"pass":["Counts per revolution match the v1.2.0 record","No counts gained or lost"],"rec":[{"k":"cpr","l":"Counts per revolution"}]},{"id":"B.9","title":"Ultrasonic (u)","min":6,"why":"v1.1.0 test 2.10.","changed":"Reads no longer wait. With no target, read time is no longer about 30 ms and the loop no longer drops to about 30 passes/s. If the test averages several reads in a row, they repeat one value: new behavior, not a fault.","steps":["Send u. Target square to the sensor at 10, 30 and 100 cm.","Aim at open space."],"pass":["Within 2 cm of the tape","No target reads -1"],"rec":[{"k":"a","l":"10 cm","u":"cm","min":8,"max":12},{"k":"b","l":"30 cm","u":"cm","min":28,"max":32},{"k":"c","l":"100 cm","u":"cm","min":98,"max":102},{"k":"rt","l":"Read time, no target","u":"ms"},{"k":"lr","l":"Loop rate, no target","u":"/s"}]},{"id":"B.10","title":"LIDAR (l)","min":6,"why":"v1.2.0 test 2.11, the 1000 mm range version.","steps":["Send l. Target at 100, 500 and 900 mm, then 1200 mm, then open space.","Power off, unplug the LIDAR, power on, send l."],"pass":["100, 500 and 900 mm within 5% of the tape","1200 mm and open space read 8190 or above 1000","Unplugged returns -1"],"rec":[{"k":"a","l":"100 mm","u":"mm","min":95,"max":105},{"k":"b","l":"500 mm","u":"mm","min":475,"max":525},{"k":"c","l":"900 mm","u":"mm","min":855,"max":945},{"k":"d","l":"1200 mm","u":"mm"},{"k":"o","l":"Open space","u":"mm"},{"k":"un","l":"Unplugged","eq":-1}]},{"id":"B.11","title":"Telemetry example","min":25,"why":"v1.2.0 Part 3, tests 3.1 to 3.10, with me2110_Telemetry.ino and the slot empty.","changed":"3.1: one me2110: no SD card, not logging line appears at power-up. Status and raw data read 1.3.0.","timers":[{"l":"Continuity (3.5)","s":180}],"steps":["3.1 Serial Monitor open, toggle the track once: only DRIVE lines, plus the one no-card line.","3.2 Monitor still open, Connect Teensy in the sandbox: told another program has the port. Close the monitor.","3.3 Code page holds the sketch, Simulate on Code, Connect: Streaming, library 1.3.0, about 20 frames/s, 0 dropped, driveState WAIT, bumps 0.","3.4 Close track, press switch 4, wait 2 s, three more presses, open track, close track. Board, timeline and Serial tab agree.","3.5 Track closed, stream for 3 minutes.","3.6 Add delay(2000); at the end of loop(), upload: new session, calls blocked warning, history kept. Remove it.","3.7 Re-upload while connected, unplug USB 5 s, power cycle: each starts a new session.","3.8 Save raw data: file has H 1 me2110=1.3.0, S frames with b= fields, sketch text.","3.9 Disconnect, open the Serial Monitor: sketch text only.","3.10 Unplug USB, power from the 12 V DC supply, repeat 3.4 a to d by watching the bench."],"pass":["Every v1.2.0 pass line holds","Timeline grows without a break for 3 minutes and the power-on clock never resets","Behavior on the 12 V supply matches USB"],"rec":[{"k":"cs","l":"Calls apart (3.3)","u":"ms"},{"k":"fps","l":"Frames/s","u":"/s"},{"k":"drop","l":"Dropped","eq":0}]},{"id":"B.12","title":"Four machines on hardware","min":25,"why":"v1.2.0 Part 4, tests 4.1 to 4.5, with the Full robot example and Telemetry checked.","changed":"4.1: with the target out of ultrasonic range, calls stay about as close together as in range. v1.2.0 added about 30 ms per pass here.","steps":["4.1 Connect: six watches, live state marked on each lane.","4.2 a Close the track: MATCH_RUNNING, DRIVE_TO_WALL, Motor 1 F220.","b Target within 25 cm: DRIVE_CREEP, F110.","c Close input 2: DRIVE_HOLD, LIFT_RAISING, Motor 2 F160.","d Press switch 4 within 3 s: LIFT_UP.","e Switch 6 three times: PUSH then RETRACT each, pushes 3, PUSHER_EMPTY.","f DRIVE_BACK_UP R180, LIFT_LOWERING R140.","g Press switch 5: LIFT_STOWED, then DRIVE_DONE 2 s after f.","h Open the track over 1 s: all machines reset, pushes 0.","4.3 Repeat without switch 4: LIFT_FAULT after 3 s, DRIVE_BACK_UP.","4.4 Back to simulator, then Show live data again.","4.5 Quick Match: state order matches 4.2."],"pass":["Every step as in v1.2.0","Every press shows on its Button row and on the board","Call spacing barely changes with the target out of range"],"rec":[{"k":"fps","l":"Frames/s","u":"/s"},{"k":"drop","l":"Dropped","eq":0},{"k":"in","l":"Calls apart, in range","u":"ms"},{"k":"out","l":"Calls apart, out of range","u":"ms"}]}]},{"id":"D","title":"SD card logging","intro":"Bench tests 2 to 10. Test 1 is covered by A.2 and A.3. Tests that edit me2110_config.h are last.","tests":[{"id":"D.2","title":"No card","min":3,"why":"Every power-up without a card pays this probe once. Feeds robustness item 14.","steps":["Power up with the slot empty and the Serial Monitor open.","Read the line me2110: no SD card, not logging (checked in N ms)."],"pass":["Message appears","Robot behaves exactly as v1.2.0"],"rec":[{"k":"n","l":"Probe time N","u":"ms"}]},{"id":"D.7","title":"exFAT card","min":3,"why":"A card students bring from home may be exFAT.","steps":["Power up with Card C."],"pass":["me2110: SD card is formatted exFAT, not logging appears","Robot runs normally"]},{"id":"D.3","title":"Card present, telemetry example","min":12,"why":"First end-to-end log on hardware.","steps":["Insert Card A. Upload me2110_Telemetry.","Confirm me2110: SD card found, logging to RUN_0001.TXT.","Two attempts: close the track, press the bumper a few times, open the track. 2 s between attempts.","Cut power with the track open. Move the card to a computer.","Sandbox: Analysis > Hardware > Open SD log, pick the RUN file."],"pass":["Status reads Opened RUN_0001.TXT with two track closures","driveState shows by name (sketch on the Code page), bumps steps once per press","Motor 1 follows FORWARD, gate shades match the track","No noticeable delay before SD card found"],"rec":[{"k":"m","l":"mount_ms","u":"ms","max":300},{"k":"e","l":"erase_ms","u":"ms","max":500},{"k":"w","l":"wmax_us","u":"µs","max":50},{"k":"o","l":"over","eq":0},{"k":"g","l":"gapmax","u":"ms","max":2}]},{"id":"D.8","title":"USB and card together","min":10,"why":"The live view and the card must tell the same story.","steps":["Card A in, sandbox connected with Connect Teensy. Run one attempt.","Disconnect, open the RUN file from the card."],"pass":["Same states and outputs at the same times","Card has watch values from power-up, live view from connection"]},{"id":"D.4","title":"Loop timing with a card","min":15,"why":"A closure of length D is always seen when every gap between reads is shorter than D. gapmax is the true longest gap, measured on every call.","timers":[{"l":"Card run","s":120}],"steps":["Card A in, run me2110_Telemetry for 2 minutes, track closed, motor running.","Open the file in a text editor. Find the largest gapmax across every #sd line, not only the Hardware tab summary.","Wire the pulse generator (guide above). Load SD_Pulse_Count.ino on the robot, close the track, run once with Card A.","Run again with no card, reading the Serial Monitor."],"pass":["gapmax 2 ms or less on every line","pulses reaches 200 with and without a card"],"rec":[{"k":"g","l":"Largest gapmax","u":"ms","max":2},{"k":"pc","l":"Pulses with card","u":"/ 200","eq":200},{"k":"pn","l":"Pulses, no card","u":"/ 200","eq":200}],"guides":["pulsegen"]},{"id":"D.5","title":"Card comparison","min":25,"why":"Decides which card the course specifies. A card with hi above 8192 is a poor choice even when over is 0.","timers":[{"l":"Card A run","s":600},{"l":"Card B run","s":600}],"steps":["Repeat the D.4 two-minute run for 10 minutes on Card A.","Repeat on Card B.","Note log growth in KB/s (file size over run time)."],"pass":["over is 0 on both cards","hi under 8192 on the card the course will specify","Log growth about 2 to 3 KB/s. Above that points to item 8 (unthrottled watches)."],"rec":[{"k":"aw","l":"A wmax_us","u":"µs","max":50},{"k":"ab","l":"A busy"},{"k":"ah","l":"A hi","u":"bytes","max":8192},{"k":"ao","l":"A over","eq":0},{"k":"bw","l":"B wmax_us","u":"µs","max":50},{"k":"bb","l":"B busy"},{"k":"bh","l":"B hi","u":"bytes","max":8192},{"k":"bo","l":"B over","eq":0},{"k":"kbs","l":"Log growth","u":"KB/s","max":3}]},{"id":"D.10","title":"Card pulled during a run","min":10,"why":"A card that loses contact reads as idle, and the next write waits for SdFat's own timeout. This measures that one stall. Feeds robustness item 5.","timers":[{"l":"After the pull","s":10}],"steps":["Card A in. Sandbox connected, me2110_Telemetry running, track closed, motor running.","Pull the card. Leave everything running 10 s.","Save raw data, open in a text editor, find the largest a= value after the pull.","Repeat by tapping the card partly out and back in."],"pass":["Robot keeps running and the sandbox keeps streaming","Under 20 ms means a loose card is harmless. Near 1000 ms confirms a single stall of about 1 s."],"rec":[{"k":"p","l":"Largest gap, pulled","u":"ms","max":20},{"k":"t","l":"Largest gap, tapped","u":"ms","max":20}]},{"id":"D.6","title":"Power cut during an attempt","min":8,"why":"The file must be trimmed to its real length at the next power-up.","warn":"Use the freshly formatted card. On Card A the RUN numbers have moved past 0002 by now. Otherwise read the real file names from the Serial Monitor.","timers":[{"l":"Run before cut","s":10},{"l":"Second power-up","s":5}],"steps":["Power up, close the track, run 10 s, cut power with the track still closed.","Power up again, run 5 s, cut power.","Open the earlier file in the sandbox. Check the later file's first #sd open line in a text editor."],"pass":["The later file's #sd open line includes trimmed=<earlier file>:N","The earlier file is about N bytes on a computer, not 16 MB","Sandbox plot ends within 0.5 s of the cut, track still closed"],"rec":[{"k":"n","l":"Trimmed size N","u":"bytes"}]},{"id":"D.9","title":"File full","min":6,"why":"Logging stops when the file is full, with no wraparound.","steps":["Set ME2110_SDLOG_PREALLOC to (64UL * 1024UL). Upload and run until me2110: SD log file is full (15 to 30 s).","Restore the 16 MB value, upload, and confirm the build matches A.2."],"pass":["Robot keeps running after the message","File opens in the sandbox","Build matches A.2 after restoring"],"rec":[{"k":"t","l":"Time to full","u":"s"}]}]},{"id":"E","title":"Timeline sketches on hardware","intro":"Robustness item 1 changed Timeline-generated code. Only the simulator has run it.","tests":[{"id":"E.1","title":"Track dropout and restart","min":10,"why":"A brief dropout must not restart the sequence. A real stop must.","steps":["Generate one Timeline example from the State Builder draft, upload, slot empty.","Close the track: the sequence starts on time.","About 10 s in, flick the track open well under 1 s, then close it.","Open and hold over 2 s, then close.","With the track closed, cut power and restore it (brown-out)."],"pass":["A flick stops outputs within about 20 ms and they resume","After a flick the sequence carries on, nothing restarts","Held open over 2 s, the sequence starts again from zero"],"rec":[{"k":"bo","l":"Brown-out behavior (item 12)","text":true}]}]},{"id":"F","title":"Competition condition","intro":"12 V DC supply, no USB host, card present. The condition students compete in.","tests":[{"id":"F.1","title":"Four machines on 12 V with a card","min":12,"why":"Matches B.12 with no host and logging on.","steps":["Upload the four-machine sketch, then disconnect USB and switch to the 12 V supply. Card A in.","Run B.12 steps 4.2 a to h by watching the bench.","Power off, Open SD log in the sandbox."],"pass":["Behavior matches B.12","Card log shows all four machines and every press"]},{"id":"F.2","title":"Power cut on the 12 V supply","min":5,"why":"The 12 V supply may discharge more slowly than a pulled USB cable, so the Teensy sees a slower brown-out.","steps":["Close the track, run 10 s, switch the 12 V supply off mid-attempt.","Power up again, run 5 s, power off.","Check the trim line as in D.6."],"pass":["The next power-up trims the file as in D.6","Sandbox plot ends near the cut"],"rec":[{"k":"n","l":"Trimmed size N","u":"bytes"}]}]}],"release":["Decide robustness item 5 from D.10, item 14 from D.2, item 12 from E.1, and the course SD card from D.5","Decide whether v1.3.0 ships without items 7, 8, 11, 13, 15 and 16","Decide whether ME2110_FAST_INPUTS ships on, from Part C","Update the telemetry example comment and the README for SD logging and the new range sensor behavior","Send recorded memory use, call spacing, loop rates and card readings to the sandbox model and Learn pages","Tag v1.3.0"],"guides":[{"id":"pulsegen","title":"Pulse generator wiring","diagram":"pulsegen","intro":"A second Teensy imitates a switch to ground: 200 closures of 10 ms, 500 ms apart, on robot input 4. Its two wires go exactly where the input 4 switch's two wires were. No soldering.","caption":"Pin order from the driver board connector diagram. #7 top to bottom: GND, ENCB, ENCA, 3.3V. #8 top to bottom: SCK1, MOSI1, MISO1, CS1.","tableHead":["Generator driver board","Robot driver board"],"table":[["#7 Encoder, ENCA (third pin from the top, Teensy pin 2)","#8 SPI, SCK1 (top pin, input 4, D27)"],["#7 Encoder, GND (top pin)","#7 Encoder, GND (top pin), the ground the input 4 switch used"]],"steps":["Seat the second Teensy in a spare driver board. Leave nothing else plugged into its #7 connector.","Set its #5 switch to USB POWER (PROGRAM) and connect USB. Upload sketches/Pulse_Generator/Pulse_Generator.ino.","On the robot, remove the input 4 switch: its wires in #8 SCK1 and #7 GND.","Wire the generator #7 ENCA pin to the robot #8 SCK1 pin.","Wire the generator #7 GND pin to the robot #7 GND pin, sharing the terminal with the bench encoder ground.","Upload the robot sketch for the test: Inputs_Bench.ino for C.12, SD_Pulse_Count.ino for D.4.","Press the program button on the generator Teensy, then close the robot track within 5 s.","The generator LED stays on for the 100 s run and blinks fast when done. The robot count should read 200."],"notes":["The generator never drives the line HIGH. Between pulses its pin floats and the robot pull-up holds input 4 at 3.3 V. Each pulse pulls it to ground, exactly like a switch.","No board on hand? Any Arduino with header sockets works with a jumper into its pin 2, 5 V boards included, because the line is only ever pulled LOW. Avoid pin 13 on an Uno.","A count of 0 usually means a missing ground wire. A count stuck high or running away means something else on the generator #7 connector is driving the line.","Count short of 200 with the ground solid: record the number. That is the result the test is looking for.","If the robot #7 GND terminal is too crowded for a second wire, any free GND works, such as #10 IR (unused on the bench)."]}]}];
+const BUILT = [{"id":"me2110-1.3.0","title":"v1.3.0","library":"1.3.0","date":"2026-12-10","intro":"First hardware run of the me2110 v1.3.0 draft: the competitionMode() repeat fix and SD card logging, timer-sampled switches and range sensor reads that do not wait (library main branch, ME2110_FAST_INPUTS). Every v1.2.0 behavior is rechecked. Most tests in Parts B to E run automated: upload ME2110_Bench.ino, connect the Teensy on the Run page, and the runner prompts each action and checks what the firmware reports. About 4 hours with the bench wired, split into two sessions.","files":[["me2110-1.3.0-draft.zip","The library, built from the sd-logging branch"],["firmware/ME2110_Bench/ME2110_Bench.ino","Bench firmware for the automated tests. The runner switches its modes over USB."],["me2110_BenchTest.ino","Every library function from the Serial Monitor, for running Part B by hand"],["me2110_Telemetry.ino","File > Examples > me2110"],["Inputs_Bench.ino","File > Examples > me2110. Part C by hand, from the Serial Monitor"],["SD_Pulse_Count.ino","File > Examples > me2110. D.4 pulse count by hand"],["sketches/Pulse_Generator/Pulse_Generator.ino","Second board (Teensy or any Arduino): 200 switch closures of 10 ms, 500 ms apart, starting 5 s after power-up"],["logic-sandbox-draft.html","Logic Sandbox v0.6 preview, opened in Chrome"],["State Builder draft","From the robustness-fixes branch, for Part E and the four-machine sketch"]],"wiring":[["#0 TRACK","Toggle switch (stands in for the track)"],["#4 Motors","Motor 1, Motor 2"],["#6 OUT","Indicator LED or small load on DO1 to DO4"],["#7 Encoder","Encoder, turned by hand. Input 2 is encoder line A."],["#8 SPI","Momentary switches on inputs 4, 5, 6, 7"],["#9 US","Ultrasonic sensor (RCWL-1601)"],["#11 A0/A1","Momentary switches on inputs 8, 9"],["#12 POT","Potentiometer"],["#13 LIDAR","VL53L0X sensor"]],"extras":["Tape measure and a flat target about 20 × 20 cm","USB cable and the 12 V DC supply used at competition","Card A: name-brand FAT32 microSD, 16 or 32 GB. Card B: the cheapest card available, FAT32. Card C: 64 GB or larger, left as exFAT.","A fourth FAT32 card, freshly formatted, for the power-cut test","Second Teensy and a spare driver board for the pulse generator, plus two jumper wires. See Pulse generator wiring below."],"sessions":[{"name":"Session 1, about 2.5 h","parts":["A","C","B"]},{"name":"Session 2, about 2 h","parts":["D","E","F"]}],"parts":[{"id":"A","title":"Install and compile","intro":"Confirms the draft installs and every configuration builds.","tests":[{"id":"A.1","title":"Install","min":5,"why":"Removes v1.2.0 so the IDE cannot build the old library by mistake.","steps":["Delete the v1.2.0 me2110 folder from Documents/Arduino/libraries.","Sketch > Include Library > Add .ZIP Library, pick me2110-1.3.0-draft.zip.","Restart the IDE."],"pass":["library.properties reads version=1.3.0","me2110_config.h lists ME2110_TELEMETRY, ME2110_SDLOG, ME2110_SDLOG_PREALLOC and ME2110_FAST_INPUTS","File > Examples > me2110 lists me2110_Telemetry","Teensyduino is 1.59 or later"],"rec":[{"k":"ide","l":"Arduino IDE","text":true},{"k":"tdy","l":"Teensyduino","text":true}]},{"id":"A.2","title":"Compile every sketch","min":10,"why":"Compiler warnings set to All. Board: Teensy 4.1. USB Type: Serial.","steps":["Verify me2110_BenchTest.ino.","Verify me2110_Telemetry.ino.","Verify Inputs_Bench.ino and SD_Pulse_Count.ino (File > Examples > me2110).","Verify firmware/ME2110_Bench/ME2110_Bench.ino.","Generate Full robot (four machines) with Telemetry checked in the State Builder and verify it.","Generate one Timeline example from the State Builder draft and verify it."],"pass":["All sketches compile with no errors","No warnings point into the library"],"rec":[{"k":"fl","l":"BenchTest flash","u":"bytes"},{"k":"ram","l":"BenchTest RAM","u":"bytes"}]},{"id":"A.3","title":"Configuration matrix","min":15,"why":"Each switch in me2110_config.h must build on its own. Change one value, verify me2110_BenchTest.ino and me2110_Telemetry.ino, record, set it back.","steps":["ME2110_SDLOG 0. Verify both. Record memory.","ME2110_FAST_INPUTS 0. Verify both.","ME2110_TELEMETRY 0. Verify both. Note whether it builds or stops with a plain message that SD logging needs telemetry.","ME2110_TELEMETRY 0 and ME2110_SDLOG 0. Verify both. Record memory.","Restore all four defaults and verify BenchTest once more."],"pass":["Every setting builds or stops with a plain message","SDLOG 0 saves about 33 KB RAM (the 32 KB buffer) against A.2","Both off lands close to the v1.2.0 telemetry-free build","After restoring, flash and RAM match A.2 exactly"],"rec":[{"k":"sfl","l":"SDLOG 0 flash","u":"bytes"},{"k":"sram","l":"SDLOG 0 RAM","u":"bytes"},{"k":"t0","l":"TELEMETRY 0 alone","text":true},{"k":"bfl","l":"Both 0 flash","u":"bytes"},{"k":"bram","l":"Both 0 RAM","u":"bytes"}]},{"id":"A.4","title":"Wrong type in watch()","min":3,"why":"Repeat of v1.2.0 test 1.3.","steps":["In a copy of me2110_Telemetry.ino add String note; above setup() and robot.watch(\"note\", note); inside it.","Verify, then delete both lines."],"pass":["Compiling stops with: robot.watch() takes a global number, bool or enum variable, not a String, array or struct."]}]},{"id":"C","title":"Switches and range sensors","intro":"Bench tests 11 to 17. Run before regression: these changes reach every sketch. If this part misbehaves, set ME2110_FAST_INPUTS 0, record what failed, and continue.","tests":[{"id":"C.11","title":"Build and start","min":5,"why":"Baseline loop rate for the rest of Part C, with both range sensors read on every pass.","steps":["Upload ME2110_Bench.ino with both sensors plugged in and a switch on input 4. Connect the Teensy.","Run automated steps: the runner sets the 15 ms filter, reads both sensors on every pass for 5 s and records passes/s."],"pass":["A line prints every second","Both readings are plausible","passes/s is in the tens of thousands or higher"],"rec":[{"k":"ps","l":"passes/s","u":"/s","min":10000}],"auto":{"r":"rate"}},{"id":"C.12","title":"Short presses with a slow loop","min":15,"why":"The test for the 10 ms closure question. With the filter on, the 1 kHz tick samples the switches, so a closure between two reads is still counted once while loop() keeps reading.","steps":["Run automated steps. The runner sets the 15 ms filter and adds a 100 ms delay to every pass, so loop() reads switch 4 about 10 times per second.","Tap switch 4 exactly 20 times, as briefly as possible, about one per second.","For the v1.2.0 comparison: set ME2110_FAST_INPUTS 0, upload, run again. The runner sees the build and records into the v1.2.0 field. Set it back to 1.","Optional: pulse generator on input 4 with the default build."],"pass":["Default build counts 20","With the pulse generator, the default build counts 200"],"rec":[{"k":"d","l":"Default build","u":"/ 20","eq":20},{"k":"o","l":"v1.2.0 inputs","u":"/ 20"},{"k":"p","l":"Pulses, default","u":"/ 200","eq":200}],"guides":["pulsegen"],"auto":{"r":"count","phases":[{"say":"Tap switch 4 exactly 20 times, as briefly as possible, about one tap per second. Then press Done. The loop reads it every 100 ms with the 15 ms filter on.","slow":100,"k":"d","k0":"o","pass":0,"eq":20,"label":"Taps counted with a 100 ms loop","deb":15},{"say":"Optional: wire the pulse generator (guide above) and reset it. Counting its 200 closures.","slow":100,"k":"p","target":200,"auto":true,"optional":true,"pass":1,"eq":200,"label":"Pulses counted with a 100 ms loop","deb":15,"fast":"1"}]}},{"id":"C.13","title":"Bounce, with and without the filter","min":5,"why":"Raw reads must stay raw so students still meet bounce.","steps":["Run automated steps. First round: no filter. Press and release switch 4 slowly 20 times.","Second round: the runner sets a 5 ms filter. Repeat."],"pass":["Raw count is above 20 on a switch that bounces","Filtered count is exactly 20"],"rec":[{"k":"raw","l":"Raw","u":"/ 20"},{"k":"f","l":"5 ms window","u":"/ 20","eq":20}],"auto":{"r":"count","phases":[{"say":"Press and release switch 4 slowly 20 times, then press Done. No filter.","k":"raw","pass":0,"gt":20,"label":"Raw count"},{"say":"Again: press and release switch 4 slowly 20 times, then press Done. 5 ms filter.","deb":5,"k":"f","pass":1,"eq":20,"label":"Filtered count"}]}},{"id":"C.14","title":"A press while the sketch is not looking","min":4,"why":"A tap between reads is not reported later. This keeps a bump during setup from turning into a press once the match starts.","steps":["Run automated steps. The runner sets a 5 ms filter and a 500 ms delay per pass.","Tap switch 4 briefly 10 times."],"pass":["presses is well under 10"],"rec":[{"k":"n","l":"Presses","u":"/ 10","max":5}],"auto":{"r":"count","phases":[{"say":"Tap switch 4 briefly 10 times, then press Done. The loop reads it every 500 ms.","slow":500,"deb":5,"k":"n","pass":0,"lt":6,"label":"Taps reported"}]}},{"id":"C.15","title":"Ultrasonic","min":12,"why":"Reads no longer wait for the echo, and the echo pin now has a pull-down.","steps":["Run automated steps. Flat target at 10, 50 and 100 cm by tape when prompted.","Point at open space when prompted: the runner records the reading and passes/s.","Unplug the sensor connector when prompted, then plug it back in.","For the v1.2.0 comparison: set ME2110_FAST_INPUTS 0, upload, run again. Open space passes/s goes into the v1.2.0 field. Set it back to 1."],"pass":["Within 2 cm of the tape at all three distances","Readings follow the target within about 0.2 s","Open space reads -1 with passes/s unchanged from C.11","Unplugged reads a steady -1, never a random distance, and recovers when plugged in","v1.2.0 build drops to about 30 passes/s in open space, default build does not"],"rec":[{"k":"a","l":"10 cm","u":"cm","min":8,"max":12},{"k":"b","l":"50 cm","u":"cm","min":48,"max":52},{"k":"c","l":"100 cm","u":"cm","min":98,"max":102},{"k":"o","l":"Open space","eq":-1},{"k":"un","l":"Unplugged","eq":-1},{"k":"ps","l":"passes/s open","u":"/s"},{"k":"old","l":"v1.2.0 passes/s open","u":"/s"}],"auto":{"r":"range","sensor":"US","points":[{"d":10,"k":"a","pass":0,"follow":1},{"d":50,"k":"b","pass":0,"follow":1},{"d":100,"k":"c","pass":0,"follow":1}],"open":{"k":"o","pass":2,"same":2},"ps":"ps","ps0":"old","unplug":{"k":"un","pass":3,"recoverPass":3,"within":5}}},{"id":"C.16","title":"LIDAR","min":12,"why":"Reads no longer wait, and a lost sensor is retried once per second.","timers":[{"l":"Unplugged wait","s":5}],"steps":["Run automated steps. Target at 100, 300 and 600 mm when prompted.","Point at open space when prompted.","Unplug the sensor when prompted, then plug it back in and press Plugged in at the same moment.","Cold start: the runner restarts the Teensy with the sensor unplugged. Plug it in and press Plugged in."],"pass":["Within 10% of the tape","Follows the target within about 0.1 s","Plugged in, passes/s matches C.11","Reading returns within about 2 s of plugging in, both cases, with no power cycle"],"rec":[{"k":"a","l":"100 mm","u":"mm","min":90,"max":110},{"k":"b","l":"300 mm","u":"mm","min":270,"max":330},{"k":"c","l":"600 mm","u":"mm","min":540,"max":660},{"k":"o","l":"Open space","u":"mm"},{"k":"lo","l":"Lowest passes/s unplugged","u":"/s"},{"k":"rec","l":"Recovery","u":"s","max":2},{"k":"rec2","l":"Recovery from cold start","u":"s","max":2}],"auto":{"r":"range","sensor":"LIDAR","points":[{"d":100,"k":"a","pass":0,"follow":1},{"d":300,"k":"b","pass":0,"follow":1},{"d":600,"k":"c","pass":0,"follow":1}],"open":{"k":"o","same":2},"unplug":{"low":"lo","recover":"rec","recoverPass":3},"cold":{"k":"rec2","pass":3}}},{"id":"C.17","title":"Competition mode with the shared timer","min":8,"why":"Switch sampling and the competition gate now share one timer. Also checks the competitionMode() repeat fix (robustness item 2).","steps":["Run automated steps. The runner turns on debounceInputs(10) and competitionMode(true) and runs Motor 1 and DO1.","Close and open the track five times as prompted. The runner checks the output pins each time.","Hold switch 4, then close the track.","The runner then calls competitionMode(true) on every pass. Five more closures."],"pass":["Outputs follow the track every time","With competitionMode(true) in loop() the motor still runs, same as without it"],"auto":{"r":"gate","c17":true,"closures":5,"deb":10}}]},{"id":"B","title":"Regression","intro":"Upload me2110_BenchTest.ino with the slot empty. Send x between tests. Expected behavior is v1.1.0 and v1.2.0 unless marked as changed.","tests":[{"id":"B.1","title":"Inputs (i)","min":5,"why":"v1.1.0 test 2.2.","steps":["Send i.","Close each input one at a time: track, then switches 4 to 9.","Turn the encoder shaft slowly.","Sweep the pot end to end."],"pass":["Each input reads 1 only while closed, every idle input reads 0","Inputs 2 and 3 alternate as the shaft moves","Pot runs smoothly from near 0 to near 1023"],"rec":[{"k":"pmin","l":"Pot min"},{"k":"pmax","l":"Pot max"}],"auto":{"r":"inputs"}},{"id":"B.2","title":"Outputs (o)","min":4,"why":"v1.1.0 test 2.3. 11 steps, 2 s each.","steps":["Send o and watch each named step."],"pass":["Each step matches its line","D23 and D22 solid in forward, blinking about 5 times per second in reverse"],"auto":{"r":"outputs"}},{"id":"B.3","title":"Argument checks (a)","min":3,"why":"v1.1.0 test 2.4. 8 checks, 3 s each.","steps":["Send a."],"pass":["All 8 behave as printed: out-of-range pin or motor does nothing, dir 0 stops, speed 300 matches 255"],"auto":{"r":"args"}},{"id":"B.4","title":"Competition gate (g)","min":5,"why":"v1.1.0 test 2.5. The gate now shares its timer with switch sampling.","changed":"Shared timer in v1.3.0. Expected behavior is unchanged.","steps":["Track open, send g: Motor 1 and DO1 stay off.","Close the track: both on with no visible delay.","Open the track: both off with no command sent.","Close the track: both back on by themselves.","Flick the track open and closed as fast as possible.","Send 0, then open and close the track: both stay off.","Send 1 with the track closed, then x."],"pass":["Gate starts blocked","Outputs follow the track with no command sent","A fast flick gives at most a short pause, never stuck off","Gate restores the last command, including off"],"auto":{"r":"gate"}},{"id":"B.5","title":"Gate fallback (f)","min":5,"why":"v1.1.0 test 2.6. All four IntervalTimers taken, so the gate falls back to updating inside output calls.","changed":"Switch sampling also needs the tick in v1.3.0. With every timer taken, the gate falls back to output calls and the 15 ms switch filter to readButton(). The runner checks both and records anything different from v1.1.0.","steps":["Send f: monitor prints IntervalTimers taken by this sketch: 4.","Close the track: outputs stay off.","Send p so moveMotor() runs every pass: Motor 1 and DO1 on.","Open the track: both off.","Send p again, then close the track: both stay off until p is sent again.","Send x."],"pass":["Every step as in v1.1.0","Timers released after x"],"rec":[{"k":"diff","l":"Differences seen","text":true}],"auto":{"r":"fallback"}},{"id":"B.6","title":"Debounce (d)","min":3,"why":"v1.1.0 test 2.7.","steps":["Send d. Press switch 4 exactly 10 times at a normal pace."],"pass":["Press count ends at 10"],"rec":[{"k":"n","l":"Presses","eq":10},{"k":"raw","l":"Raw edges"}],"auto":{"r":"count","phases":[{"say":"Press switch 4 exactly 10 times at a normal pace, then press Done.","deb":10,"k":"n","raw":"raw","pass":0,"eq":10,"label":"Presses counted"}]}},{"id":"B.7","title":"Debounce resync (r)","min":3,"why":"v1.1.0 test 2.8. Sampling moved to the timer, so this is the check that a first read is still fresh.","steps":["Switch 5 open, send r: readButton(5) = 0.","Hold switch 5 closed, send r: 1 on this first read.","Release, send r: 0."],"pass":["No stale value on any read"],"auto":{"r":"resync"}},{"id":"B.8","title":"Encoder (e)","min":6,"why":"v1.1.0 test 2.9. Mark a start position on the shaft.","steps":["Send e, turn forward a little: count rises, dir 1.","Turn exactly one revolution forward. Record the change.","One revolution back: count returns, dir -1.","Stop: dir stays -1.","Spin back and forth, return to the mark: same count."],"pass":["Counts per revolution match the v1.2.0 record","No counts gained or lost"],"rec":[{"k":"cpr","l":"Counts per revolution"}],"auto":{"r":"encoder"}},{"id":"B.9","title":"Ultrasonic (u)","min":6,"why":"v1.1.0 test 2.10.","changed":"Reads no longer wait. With no target, read time is no longer about 30 ms and the loop no longer drops to about 30 passes/s. If the test averages several reads in a row, they repeat one value: new behavior, not a fault.","steps":["Send u. Target square to the sensor at 10, 30 and 100 cm.","Aim at open space."],"pass":["Within 2 cm of the tape","No target reads -1"],"rec":[{"k":"a","l":"10 cm","u":"cm","min":8,"max":12},{"k":"b","l":"30 cm","u":"cm","min":28,"max":32},{"k":"c","l":"100 cm","u":"cm","min":98,"max":102},{"k":"rt","l":"Read time, no target","u":"ms"},{"k":"lr","l":"Loop rate, no target","u":"/s"}],"auto":{"r":"range","sensor":"US","points":[{"d":10,"k":"a","pass":0},{"d":30,"k":"b","pass":0},{"d":100,"k":"c","pass":0}],"open":{"pass":1},"rt":"rt","lr":"lr"}},{"id":"B.10","title":"LIDAR (l)","min":6,"why":"v1.2.0 test 2.11, the 1000 mm range version.","steps":["Send l. Target at 100, 500 and 900 mm, then 1200 mm, then open space.","Power off, unplug the LIDAR, power on, send l."],"pass":["100, 500 and 900 mm within 5% of the tape","1200 mm and open space read 8190 or above 1000","Unplugged returns -1"],"rec":[{"k":"a","l":"100 mm","u":"mm","min":95,"max":105},{"k":"b","l":"500 mm","u":"mm","min":475,"max":525},{"k":"c","l":"900 mm","u":"mm","min":855,"max":945},{"k":"d","l":"1200 mm","u":"mm"},{"k":"o","l":"Open space","u":"mm"},{"k":"un","l":"Unplugged","eq":-1}],"auto":{"r":"range","sensor":"LIDAR","points":[{"d":100,"k":"a","pass":0},{"d":500,"k":"b","pass":0},{"d":900,"k":"c","pass":0},{"d":1200,"k":"d","pass":1,"far":true}],"open":{"k":"o","pass":1},"unplug":{"k":"un","pass":2,"restart":true}}},{"id":"B.11","title":"Telemetry example","min":25,"why":"v1.2.0 Part 3, tests 3.1 to 3.10, with me2110_Telemetry.ino and the slot empty.","changed":"3.1: one me2110: no SD card, not logging line appears at power-up. Status and raw data read 1.3.0.","timers":[{"l":"Continuity (3.5)","s":180}],"steps":["3.1 Serial Monitor open, toggle the track once: only DRIVE lines, plus the one no-card line.","3.2 Monitor still open, Connect Teensy in the sandbox: told another program has the port. Close the monitor.","3.3 Code page holds the sketch, Simulate on Code, Connect: Streaming, library 1.3.0, about 20 frames/s, 0 dropped, driveState WAIT, bumps 0.","3.4 Close track, press switch 4, wait 2 s, three more presses, open track, close track. Board, timeline and Serial tab agree.","3.5 Track closed, stream for 3 minutes.","3.6 Add delay(2000); at the end of loop(), upload: new session, calls blocked warning, history kept. Remove it.","3.7 Re-upload while connected, unplug USB 5 s, power cycle: each starts a new session.","3.8 Save raw data: file has H 1 me2110=1.3.0, S frames with b= fields, sketch text.","3.9 Disconnect, open the Serial Monitor: sketch text only.","3.10 Unplug USB, power from the 12 V DC supply, repeat 3.4 a to d by watching the bench."],"pass":["Every v1.2.0 pass line holds","Timeline grows without a break for 3 minutes and the power-on clock never resets","Behavior on the 12 V supply matches USB"],"rec":[{"k":"cs","l":"Calls apart (3.3)","u":"ms"},{"k":"fps","l":"Frames/s","u":"/s"},{"k":"drop","l":"Dropped","eq":0}],"auto":{"r":"telemon","note":"Optional: measures frame rate, dropped frames and call spacing with me2110_Telemetry.ino before the sandbox checks. Disconnect here before connecting the sandbox.","phases":[{"say":"me2110_Telemetry.ino is running with the track closed. Press Measure.","a":"cs"}],"fps":"fps","drop":"drop"}},{"id":"B.12","title":"Four machines on hardware","min":25,"why":"v1.2.0 Part 4, tests 4.1 to 4.5, with the Full robot example and Telemetry checked.","changed":"4.1: with the target out of ultrasonic range, calls stay about as close together as in range. v1.2.0 added about 30 ms per pass here.","steps":["4.1 Connect: six watches, live state marked on each lane.","4.2 a Close the track: MATCH_RUNNING, DRIVE_TO_WALL, Motor 1 F220.","b Target within 25 cm: DRIVE_CREEP, F110.","c Close input 2: DRIVE_HOLD, LIFT_RAISING, Motor 2 F160.","d Press switch 4 within 3 s: LIFT_UP.","e Switch 6 three times: PUSH then RETRACT each, pushes 3, PUSHER_EMPTY.","f DRIVE_BACK_UP R180, LIFT_LOWERING R140.","g Press switch 5: LIFT_STOWED, then DRIVE_DONE 2 s after f.","h Open the track over 1 s: all machines reset, pushes 0.","4.3 Repeat without switch 4: LIFT_FAULT after 3 s, DRIVE_BACK_UP.","4.4 Back to simulator, then Show live data again.","4.5 Quick Match: state order matches 4.2."],"pass":["Every step as in v1.2.0","Every press shows on its Button row and on the board","Call spacing barely changes with the target out of range"],"rec":[{"k":"fps","l":"Frames/s","u":"/s"},{"k":"drop","l":"Dropped","eq":0},{"k":"in","l":"Calls apart, in range","u":"ms"},{"k":"out","l":"Calls apart, out of range","u":"ms"}],"auto":{"r":"telemon","note":"Optional: measures frame rate, dropped frames and call spacing with the four-machine sketch, before the walk-through in the sandbox.","phases":[{"say":"Bring the target within 25 cm of the ultrasonic. Press Measure.","a":"in"},{"say":"Move the target out of the ultrasonic's range. Press Measure.","a":"out"}],"fps":"fps","drop":"drop"}}]},{"id":"D","title":"SD card logging","intro":"Bench tests 2 to 10. Test 1 is covered by A.2 and A.3. Tests that edit me2110_config.h are last.","tests":[{"id":"D.2","title":"No card","min":3,"why":"Every power-up without a card pays this probe once. Feeds robustness item 14.","steps":["Power up with the slot empty and the Serial Monitor open.","Read the line me2110: no SD card, not logging (checked in N ms)."],"pass":["Message appears","Robot behaves exactly as v1.2.0"],"rec":[{"k":"n","l":"Probe time N","u":"ms"}],"auto":{"r":"sdboot","prompt":"Take any card out of the Teensy's slot.","expect":"none","k":"n"}},{"id":"D.7","title":"exFAT card","min":3,"why":"A card students bring from home may be exFAT.","steps":["Power up with Card C."],"pass":["me2110: SD card is formatted exFAT, not logging appears","Robot runs normally"],"auto":{"r":"sdboot","prompt":"Put Card C (exFAT) in the Teensy's slot.","expect":"exfat"}},{"id":"D.3","title":"Card present, telemetry example","min":12,"why":"First end-to-end log on hardware.","steps":["Insert Card A. Upload me2110_Telemetry.","Confirm me2110: SD card found, logging to RUN_0001.TXT.","Two attempts: close the track, press the bumper a few times, open the track. 2 s between attempts.","Cut power with the track open. Move the card to a computer.","Sandbox: Analysis > Hardware > Open SD log, pick the RUN file."],"pass":["Status reads Opened RUN_0001.TXT with two track closures","driveState shows by name (sketch on the Code page), bumps steps once per press","Motor 1 follows FORWARD, gate shades match the track","No noticeable delay before SD card found"],"rec":[{"k":"m","l":"mount_ms","u":"ms","max":300},{"k":"e","l":"erase_ms","u":"ms","max":500},{"k":"w","l":"wmax_us","u":"µs","max":50},{"k":"o","l":"over","eq":0},{"k":"g","l":"gapmax","u":"ms","max":2}],"sdfile":{"files":[{"button":"Read RUN file","label":"Card A","map":{"mount_ms":"m","erase_ms":"e","wmax_us":"w","over":"o","gapmax":"g"},"pass":[{"i":0,"f":"closures","eq":2,"label":"Track closures in the file"}]}]}},{"id":"D.8","title":"USB and card together","min":10,"why":"The live view and the card must tell the same story.","steps":["Card A in, sandbox connected with Connect Teensy. Run one attempt.","Disconnect, open the RUN file from the card."],"pass":["Same states and outputs at the same times","Card has watch values from power-up, live view from connection"]},{"id":"D.4","title":"Loop timing with a card","min":15,"why":"A closure of length D is always seen when every gap between reads is shorter than D. gapmax is the true longest gap, measured on every call.","timers":[{"l":"Card run","s":120}],"steps":["Run automated steps with the pulse generator wired (guide above). The runner restarts with Card A in, counts 200 closures, then restarts with no card and counts again.","Read RUN file: pick the Card A file from that run. The runner finds the largest gapmax across every #sd line.","Optional by hand: run me2110_Telemetry for 2 minutes with Card A, track closed, motor running, and read that file too."],"pass":["gapmax 2 ms or less on every line","pulses reaches 200 with and without a card"],"rec":[{"k":"g","l":"Largest gapmax","u":"ms","max":2},{"k":"pc","l":"Pulses with card","u":"/ 200","eq":200},{"k":"pn","l":"Pulses, no card","u":"/ 200","eq":200}],"guides":["pulsegen"],"auto":{"r":"count","phases":[{"card":"Card A","say":"Wire the pulse generator (guide above) and reset it. Counting its 200 closures with Card A logging.","k":"pc","target":200,"auto":true,"pass":1,"eq":200,"label":"Pulses with Card A"},{"card":"none","say":"Reset the pulse generator again. Counting its 200 closures with no card.","k":"pn","target":200,"auto":true,"pass":1,"eq":200,"label":"Pulses with no card"}]},"sdfile":{"files":[{"button":"Read RUN file","label":"Card A","map":{"gapmax":"g"},"pass":[{"i":0,"f":"gapmax","max":2,"label":"Largest gapmax"}]}]}},{"id":"D.5","title":"Card comparison","min":25,"why":"Decides which card the course specifies. A card with hi above 8192 is a poor choice even when over is 0.","timers":[{"l":"Card A run","s":600},{"l":"Card B run","s":600}],"steps":["Repeat the D.4 two-minute run for 10 minutes on Card A.","Repeat on Card B.","Note log growth in KB/s (file size over run time)."],"pass":["over is 0 on both cards","hi under 8192 on the card the course will specify","Log growth about 2 to 3 KB/s. Above that points to item 8 (unthrottled watches)."],"rec":[{"k":"aw","l":"A wmax_us","u":"µs","max":50},{"k":"ab","l":"A busy"},{"k":"ah","l":"A hi","u":"bytes","max":8192},{"k":"ao","l":"A over","eq":0},{"k":"bw","l":"B wmax_us","u":"µs","max":50},{"k":"bb","l":"B busy"},{"k":"bh","l":"B hi","u":"bytes","max":8192},{"k":"bo","l":"B over","eq":0},{"k":"kbs","l":"Log growth","u":"KB/s","max":3}],"sdfile":{"files":[{"button":"Read Card A file","label":"Card A","map":{"wmax_us":"aw","busy":"ab","hi":"ah","over":"ao","growth":"kbs"}},{"button":"Read Card B file","label":"Card B","map":{"wmax_us":"bw","busy":"bb","hi":"bh","over":"bo"}}]}},{"id":"D.10","title":"Card pulled during a run","min":10,"why":"A card that loses contact reads as idle, and the next write waits for SdFat's own timeout. This measures that one stall. Feeds robustness item 5.","timers":[{"l":"After the pull","s":10}],"steps":["Card A in. Sandbox connected, me2110_Telemetry running, track closed, motor running.","Pull the card. Leave everything running 10 s.","Save raw data, open in a text editor, find the largest a= value after the pull.","Repeat by tapping the card partly out and back in."],"pass":["Robot keeps running and the sandbox keeps streaming","Under 20 ms means a loose card is harmless. Near 1000 ms confirms a single stall of about 1 s."],"rec":[{"k":"p","l":"Largest gap, pulled","u":"ms","max":20},{"k":"t","l":"Largest gap, tapped","u":"ms","max":20}],"auto":{"r":"cardpull"}},{"id":"D.6","title":"Power cut during an attempt","min":8,"why":"The file must be trimmed to its real length at the next power-up.","warn":"Use the freshly formatted card. On Card A the RUN numbers have moved past 0002 by now. Otherwise read the real file names from the Serial Monitor.","timers":[{"l":"Run before cut","s":10},{"l":"Second power-up","s":5}],"steps":["Power up, close the track, run 10 s, cut power with the track still closed.","Power up again, run 5 s, cut power.","Open the earlier file in the sandbox. Check the later file's first #sd open line in a text editor."],"pass":["The later file's #sd open line includes trimmed=<earlier file>:N","The earlier file is about N bytes on a computer, not 16 MB","Sandbox plot ends within 0.5 s of the cut, track still closed"],"rec":[{"k":"n","l":"Trimmed size N","u":"bytes"}],"sdfile":{"files":[{"button":"Read the later RUN file","label":"Later file","map":{"trimmed":"n"},"pass":[{"i":0,"f":"trimmedSize","label":"trimmed= line"}]}]}},{"id":"D.9","title":"File full","min":6,"why":"Logging stops when the file is full, with no wraparound.","steps":["Set ME2110_SDLOG_PREALLOC to (64UL * 1024UL). Upload and run until me2110: SD log file is full (15 to 30 s).","Restore the 16 MB value, upload, and confirm the build matches A.2."],"pass":["Robot keeps running after the message","File opens in the sandbox","Build matches A.2 after restoring"],"rec":[{"k":"t","l":"Time to full","u":"s"}],"auto":{"r":"sdfull"}}]},{"id":"E","title":"Timeline sketches on hardware","intro":"Robustness item 1 changed Timeline-generated code. Only the simulator has run it.","tests":[{"id":"E.1","title":"Track dropout and restart","min":10,"why":"A brief dropout must not restart the sequence. A real stop must.","steps":["Generate one Timeline example from the State Builder draft, upload, slot empty.","Close the track: the sequence starts on time.","About 10 s in, flick the track open well under 1 s, then close it.","Open and hold over 2 s, then close.","With the track closed, cut power and restore it (brown-out)."],"pass":["A flick stops outputs within about 20 ms and they resume","After a flick the sequence carries on, nothing restarts","Held open over 2 s, the sequence starts again from zero"],"rec":[{"k":"bo","l":"Brown-out behavior (item 12)","text":true}],"auto":{"r":"timeline"}}]},{"id":"F","title":"Competition condition","intro":"12 V DC supply, no USB host, card present. The condition students compete in.","tests":[{"id":"F.1","title":"Four machines on 12 V with a card","min":12,"why":"Matches B.12 with no host and logging on.","steps":["Upload the four-machine sketch, then disconnect USB and switch to the 12 V supply. Card A in.","Run B.12 steps 4.2 a to h by watching the bench.","Power off, Open SD log in the sandbox."],"pass":["Behavior matches B.12","Card log shows all four machines and every press"]},{"id":"F.2","title":"Power cut on the 12 V supply","min":5,"why":"The 12 V supply may discharge more slowly than a pulled USB cable, so the Teensy sees a slower brown-out.","steps":["Close the track, run 10 s, switch the 12 V supply off mid-attempt.","Power up again, run 5 s, power off.","Check the trim line as in D.6."],"pass":["The next power-up trims the file as in D.6","Sandbox plot ends near the cut"],"rec":[{"k":"n","l":"Trimmed size N","u":"bytes"}],"sdfile":{"files":[{"button":"Read the later RUN file","label":"Later file","map":{"trimmed":"n"},"pass":[{"i":0,"f":"trimmedSize","label":"trimmed= line"}]}]}}]}],"release":["Decide robustness item 5 from D.10, item 14 from D.2, item 12 from E.1, and the course SD card from D.5","Decide whether v1.3.0 ships without items 7, 8, 11, 13, 15 and 16","Decide whether ME2110_FAST_INPUTS ships on, from Part C","Update the telemetry example comment and the README for SD logging and the new range sensor behavior","Send recorded memory use, call spacing, loop rates and card readings to the sandbox model and Learn pages","Tag v1.3.0"],"guides":[{"id":"firmware","title":"Bench firmware and the USB link","intro":"Automated tests run against ME2110_Bench.ino on the robot's Teensy. The runner prompts each action, reads what the firmware reports, fills in the record fields and ticks the pass lines it can check. Results stay the tester's call: review, then mark Pass, Fail or Skip.","steps":["Install the library under test, then open firmware/ME2110_Bench/ME2110_Bench.ino from this repo and upload it to the robot's Teensy.","Close the Arduino Serial Monitor. Only one program can hold the port.","Open this page from the GitHub Pages site in Chrome or Edge. Web Serial does not work in other browsers or inside the copy published in Claude.","Press Connect Teensy on the Run page and pick the Teensy. The bar turns green and shows the library version, the fast inputs setting and the build time.","Open an automated test and press Run automated steps. Follow the prompts. Stop ends the run and turns every output off."],"notes":["The firmware makes no library call until the runner starts it, so the SD card check at power-up always shows in the log. Some tests restart the Teensy for a clean start: the link reconnects by itself.","The fast inputs setting in the bar tells which library build is running. none means the library has no ME2110_FAST_INPUTS option.","Simulated Teensy, in the link bar, runs every automated test against a stand-in with a Simulated bench panel. Use it to rehearse a protocol before a bench session. Its results are not hardware results.","Tests that need the Logic Sandbox (B.11, D.3 views, D.8) still need the port: press Disconnect here first."]},{"id":"pulsegen","title":"Pulse generator wiring","diagram":"pulsegen","intro":"A second Teensy imitates a switch to ground: 200 closures of 10 ms, 500 ms apart, on robot input 4. Its two wires go exactly where the input 4 switch's two wires were. No soldering.","caption":"Pin order from the driver board connector diagram. #7 top to bottom: GND, ENCB, ENCA, 3.3V. #8 top to bottom: SCK1, MOSI1, MISO1, CS1.","tableHead":["Generator driver board","Robot driver board"],"table":[["#7 Encoder, ENCA (third pin from the top, Teensy pin 2)","#8 SPI, SCK1 (top pin, input 4, D27)"],["#7 Encoder, GND (top pin)","#7 Encoder, GND (top pin), the ground the input 4 switch used"]],"steps":["Seat the second Teensy in a spare driver board. Leave nothing else plugged into its #7 connector.","Set its #5 switch to USB POWER (PROGRAM) and connect USB. Upload sketches/Pulse_Generator/Pulse_Generator.ino.","On the robot, remove the input 4 switch: its wires in #8 SCK1 and #7 GND.","Wire the generator #7 ENCA pin to the robot #8 SCK1 pin.","Wire the generator #7 GND pin to the robot #7 GND pin, sharing the terminal with the bench encoder ground.","Upload the robot sketch for the test: Inputs_Bench.ino for C.12, SD_Pulse_Count.ino for D.4.","Press the program button on the generator Teensy, then close the robot track within 5 s.","The generator LED stays on for the 100 s run and blinks fast when done. The robot count should read 200."],"notes":["The generator never drives the line HIGH. Between pulses its pin floats and the robot pull-up holds input 4 at 3.3 V. Each pulse pulls it to ground, exactly like a switch.","No board on hand? Any Arduino with header sockets works with a jumper into its pin 2, 5 V boards included, because the line is only ever pulled LOW. Avoid pin 13 on an Uno.","A count of 0 usually means a missing ground wire. A count stuck high or running away means something else on the generator #7 connector is driving the line.","Count short of 200 with the ground solid: record the number. That is the result the test is looking for.","If the robot #7 GND terminal is too crowded for a second wire, any free GND works, such as #10 IR (unused on the bench)."]}]}];
 const NEWEST = BUILT[BUILT.length - 1];
 const BUILT_IDS = BUILT.map(p => p.id);
 
@@ -302,6 +329,7 @@ function renderTest() {
   <p class="why">${esc(t.why || "")}</p>
   ${t.warn ? `<div class="warn">${esc(t.warn)}</div>` : ""}${t.changed ? `<div class="chg"><b>Changed in this release.</b> ${esc(t.changed)}</div>` : ""}
   ${guidesHtml(t.guides, true)}
+  ${Auto.cardHtml(t)}
   <div class="cols"><div>
     <div class="card"><h3>Steps</h3><ul class="chk">${steps}</ul>${tmrs}</div>
   </div><div>
@@ -405,7 +433,7 @@ function renderSetup() {
   $("#sessions").innerHTML = "<thead><tr><th>Session</th><th>Parts</th></tr></thead><tbody>" + (p.sessions || []).map(s => `<tr><td data-l="Session">${esc(s.name)}</td><td data-l="Parts">${s.parts.map(id => { const pt = p.parts.find(x => x.id === id); return esc(pt ? pt.id + " " + pt.title : id); }).join(", ")}</td></tr>`).join("") + "</tbody>";
 }
 
-function valText(t, r) { return (t.rec || []).filter(f => (r.v[f.k] ?? "") !== "").map(f => f.l + " " + r.v[f.k] + (f.u ? " " + f.u : "") + (check(f, r.v[f.k]) === "out" ? " (outside " + limText(f) + ")" : "")).join("; "); }
+function valText(t, r) { const auto = (r.log || []).length ? `; automated checks ${r.log.filter(x => x[0] === "✓").length} passed, ${r.log.filter(x => x[0] === "✗").length} failed` : ""; return (t.rec || []).filter(f => (r.v[f.k] ?? "") !== "").map(f => f.l + " " + r.v[f.k] + (f.u ? " " + f.u : "") + (check(f, r.v[f.k]) === "out" ? " (outside " + limText(f) + ")" : "")).join("; ") + auto; }
 function renderResults() {
   const p = proto(), r = run();
   $("#reshead").textContent = "Results, " + p.title;
@@ -433,7 +461,7 @@ function renderAll() {
   const v = (location.hash || "#run").slice(1), view = ["run", "setup", "results", "protocols"].includes(v) ? v : "run";
   document.querySelectorAll(".view").forEach(s => s.hidden = s.id !== "v-" + view);
   document.querySelectorAll(".tabs a").forEach(a => a.setAttribute("aria-current", a.id === "tab-" + view ? "page" : "false"));
-  renderTest(); renderTop(); renderSide();
+  renderTest(); renderTop(); renderSide(); Auto.renderBar(); Auto.renderSim();
   if (view === "setup") renderSetup(); if (view === "results") renderResults(); if (view === "protocols") renderProtos();
 }
 function flash(el, s) { const m = $(el); m.textContent = s; setTimeout(() => { if (m.textContent === s) m.textContent = ""; }, 4000); }
@@ -443,8 +471,922 @@ function validProto(o) { return o && typeof o.id === "string" && typeof o.title 
 function addProto(text) { let o; try { o = JSON.parse(text); } catch (e) { flash("#pmsg", "That is not valid JSON."); return; } if (!validProto(o)) { flash("#pmsg", "Missing id, title or parts with tests."); return; }
   protos = protos.filter(p => p.id !== o.id).concat(o); store.set("bench:protos", protos.filter(p => !BUILT_IDS.includes(p.id))); pid = o.id; save(); $("#pin").hidden = true; flash("#pmsg", "Loaded " + o.title + "."); renderAll(); }
 
+const run_cur = () => run().cur;
+// USB serial link to the robot's Teensy (Web Serial, Chrome and Edge), after the Mechatronics
+// Trainer's link. Lines from ME2110_Bench.ino and the library's own messages arrive as text.
+// Lines starting with 0x1E are library telemetry frames. Reconnects on its own after a restart
+// or an upload. Link.sim(sim) returns the same interface driven by the simulated Teensy.
+// The link sends nothing until it hears from the sketch: the bench firmware announces itself
+// with HELLO lines, and a plain-text byte sent to any other sketch would sit in its serial buffer
+// and block the library's telemetry commands. kind is "bench" (HELLO seen) or "tm" (a telemetry
+// hello seen after askTelemetry()).
+const RS = "\x1e";
+class Link {
+  constructor(on) { this.on = on; this.state = "idle"; this.port = null; this.buf = ""; this.hb = 0; this.closing = false; this.hello = null; this.started = false; this.kind = null; this.tmHello = null;
+    if (Link.supported()) {
+      navigator.serial.addEventListener("connect", e => { if (this.state === "lost") { this.port = e.target; this.open(); } });
+      navigator.serial.addEventListener("disconnect", e => { if (this.port && e.target === this.port && this.state !== "idle") this.set("lost", "The Teensy disconnected. It reconnects on its own after a restart, an upload or when plugged back in."); });
+    }
+  }
+  static supported() { return typeof navigator !== "undefined" && "serial" in navigator; }
+  set(st, detail) { this.state = st; if (st !== "ready") this.started = false; this.on.status(st, detail); }
+  async connect() {
+    if (!Link.supported()) { this.set("unsupported"); return; }
+    try {
+      const known = await navigator.serial.getPorts();
+      this.port = known.find(p => (p.getInfo ? p.getInfo() : {}).usbVendorId === 0x16C0) || await navigator.serial.requestPort({ filters: [{ usbVendorId: 0x16C0 }] });
+    } catch (e) { this.set("cancelled", e && e.message); return; }
+    await this.open();
+  }
+  async open() {
+    this.set("opening");
+    try { await this.port.open({ baudRate: 115200 }); }
+    catch (e) { if (!/already open/i.test(String(e && e.message))) { this.set("busy", e && e.message); return; } }
+    try { await this.port.setSignals({ dataTerminalReady: true }); } catch (_) {}
+    this.closing = false; this.buf = ""; this.hello = null; this.kind = null; this.tmHello = null;
+    this.set("waiting");
+    this.read();
+    clearInterval(this.hb);
+    this.hb = setInterval(() => { if (this.state === "ready" && this.kind === "bench") this.send("HB"); }, 200);
+  }
+  async read() {
+    const port = this.port, dec = new TextDecoder();
+    while (port && port.readable && !this.closing) {
+      let r; try { r = port.readable.getReader(); } catch (_) { break; }
+      try { for (;;) { const { value, done } = await r.read(); if (done) break; if (value) this.feed(dec.decode(value, { stream: true })); } }
+      catch (_) { if (!this.closing) this.set("lost", "The connection to the Teensy dropped."); }
+      finally { try { r.releaseLock(); } catch (_) {} }
+      if (this.closing) break;
+    }
+  }
+  feed(s) {
+    for (const ch of s) {
+      if (ch === "\n") { const l = this.buf.replace(/\r$/, ""); this.buf = ""; if (l.trim()) this.lineIn(l); }
+      else { this.buf += ch; if (this.buf.length > 600) this.buf = ""; }
+    }
+  }
+  lineIn(l) {
+    if (/^HELLO ME2110-BENCH/.test(l)) {
+      const first = this.state !== "ready" || this.kind !== "bench";
+      this.hello = l; this.kind = "bench";
+      if (first) this.set("ready"); else if (this.started) { this.started = false; this.on.status("ready", "restarted"); }
+    } else if (l[0] === RS && l[1] === "H" && this.kind !== "bench") { this.tmHello = l; this.kind = "tm"; if (this.state !== "ready") this.set("ready"); }
+    this.on.line(l);
+  }
+  askTelemetry(ms) { this.send(RS + "?H"); setTimeout(() => this.send(RS + "?S " + (ms || 50)), 150); }
+  async send(cmd) {
+    if (this.fakeSend) { this.fakeSend(cmd); return; }
+    if (!this.port || !this.port.writable) return;
+    let w = null;
+    try { w = this.port.writable.getWriter(); await w.write(new TextEncoder().encode(cmd + "\n")); } catch (_) {}
+    finally { if (w) try { w.releaseLock(); } catch (_) {} }
+  }
+  async disconnect() {
+    clearInterval(this.hb);
+    try { await this.send("MODE IDLE"); } catch (_) {}
+    this.closing = true;
+    try { await this.port.close(); } catch (_) {}
+    this.set("idle");
+  }
+}
+Link.sim = function (on, sim) {
+  const L = new Link(on);
+  L.fakeSend = cmd => sim.cmd(cmd);
+  sim.out = line => L.lineIn(line);
+  sim.lost = () => { if (L.state !== "idle") L.set("lost", "The simulated Teensy restarted."); };
+  sim.back = () => { if (L.state === "lost") { L.kind = null; L.hello = null; L.set("waiting"); } };
+  L.connect = async () => { L.kind = null; L.hello = null; L.set("waiting"); sim.attach(true); clearInterval(L.hb); L.hb = setInterval(() => { if (L.state === "ready" && L.kind === "bench") L.send("HB"); }, 200); };
+  L.disconnect = async () => { clearInterval(L.hb); if (L.kind === "bench") sim.cmd("MODE IDLE"); sim.attach(false); L.set("idle"); };
+  return L;
+};
+
+// Simulated Teensy for rehearsing the automated tests without hardware, and for this repo's own
+// tests. It answers like ME2110_Bench.ino on the me2110 library (fast inputs 1 by default:
+// switches sampled by the 1 kHz tick while a debounce window is set, range sensor reads that do
+// not wait; 0 or none for v1.2.0 behavior), or like a generated Timeline sketch with telemetry on. The bench is a set of plain values that the Simulated bench panel (or a test)
+// changes: track, switches, encoder, pot, targets, SD card.
+class Sim {
+  constructor() {
+    this.out = () => {}; this.lost = () => {};
+    this.sketch = "bench"; this.fast = "1"; this.cpr = 48;
+    this.bench = { track: 0, sw: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0], bounce: true, pot: 512, enc: 0, us: 50, usPlug: true, lidar: 300, lidarPlug: true, card: "none" };
+    this.attached = false; this.run = 0; this.T0 = Date.now(); this.boot();
+    this.tick = setInterval(() => this.step(), 5);
+  }
+  now() { return Date.now() - this.T0; }
+  boot() {
+    this.T0 = Date.now();   // millis() counts from each power-up
+    this.f = { started: false, mode: "IDLE", deb: 0, slow: 0, pin: 4, sens: [0, 0], md: [0, 1, 1], ms: [0, 0, 0], d: [0, 0, 0, 0, 0], comp: false, compLoop: false, gate: true, gateCand: 0, gateSince: 0, timerRunning: false, hog: 0, pump: false, tel: false, streaming: false, logging: false, sdFailed: false, lastCmd: this.now(), live: false };
+    this.cnt = { presses: 0, edges: 0, last: 0, lastRep: "" }; this.btnLast = []; this.encRef = 0; this.lastO = ""; this.lastT = -1; this.lastW = -1; this.passes = 0; this.lastP = this.now(); this.lastS = 0; this.lastSens = 0; this.lastN = 0; this.lastEncRep = null; this.lastHello = 0; this.lastRead = 0; this.stall = 0;
+    this.lidarInit = false; this.lidarOk = false; this.lastRetry = 0; this.tl = null; this.lastA = 0; this.bootAt = this.now();
+  }
+  attach(on) { this.attached = on; }
+  say(l) { if (this.attached) setTimeout(() => this.out(l), 0); }
+  raw(n) { return n === 1 ? this.bench.track : this.bench.sw[n] || 0; }
+  // The library's readButton(): raw unless debounce is set (a slow loop defeats the filter, as on hardware)
+  readButton(n) { return this.raw(n); }
+  // Press: a closure held ms long. Bounce adds two extra falling edges on a real switch.
+  // Press: a closure held ms long. A real switch bounces: two extra falling edges, which a fast
+  // loop with no filter also counts as presses. Fast inputs latch a closure until the next read.
+  press(n, ms) {
+    const b = this.bench, f = this.f, counting = f.mode === "COUNT" && f.pin === n, bounce = b.bounce && ms > 30;
+    b.sw[n] = 1;
+    if (counting) { this.cnt.edges += bounce ? 3 : 1; if (bounce && !f.deb && f.slow < 5) this.cnt.presses += 2; if (this.fast === "1" && f.deb > 0 && f.slow <= 200) this.cnt.latched = true; }
+    setTimeout(() => { b.sw[n] = 0; }, ms || 120);
+  }
+  hold(n, v) { if (n === 1) this.bench.track = v; else { if (v && !this.bench.sw[n] && this.f.mode === "COUNT" && this.f.pin === n) this.cnt.edges += this.bench.bounce ? 3 : 1; this.bench.sw[n] = v; } }
+  pulses(count, ms, period) { let i = 0; const go = () => { if (i++ >= count) return; this.press(4, ms); setTimeout(go, period); }; go(); }
+  turn(counts) { this.bench.enc += counts; this.encDir = counts > 0 ? 1 : -1; }
+  power(on) {
+    if (!on) { this.offline = true; this.lost(); return; }
+    this.offline = false; this.boot(); if (this.sketch === "timeline") this.tlBoot();
+    if (this.back) this.back();
+  }
+  restart() { this.say("OK RESTART"); setTimeout(() => { this.power(false); setTimeout(() => this.power(true), 700); }, 60); }
+  pullCard() { if (this.f.logging) { this.f.logging = false; this.stall = 1040; setTimeout(() => this.say("me2110: SD card write failed, logging stopped. The file holds everything up to this point."), 1050); } this.bench.card = "none"; }
+  cmd(line) {
+    if (this.offline) return;
+    this.f.lastCmd = this.now();
+    if (line[0] === "\x1e") return this.tm(line.slice(1));
+    if (this.sketch !== "bench") return;   // a sketch that never reads Serial
+    const [a, b, c, d] = line.trim().split(/\s+/), v1 = +b || 0, v2 = +c || 0, v3 = +d || 0, f = this.f;
+    if (a === "?") return this.hello();
+    if (a === "HB") return;
+    if (a === "START") { if (!f.started) { f.started = true; this.probe(); } return this.say("READY"); }
+    if (a === "RESTART") return this.restart();
+    if (!f.started) return this.say("ERR send START first");
+    switch (a) {
+      case "MODE": this.setMode(b); break;
+      case "DEB": f.deb = v1; this.say("OK DEB"); break;
+      case "SLOW": f.slow = v1; this.say("OK SLOW"); break;
+      case "PIN": f.pin = v1; this.lastW = -1; this.say("OK PIN"); break;
+      case "SENS": f.sens = [v1, v2]; this.say("OK SENS"); break;
+      case "ZERO": this.cnt = { presses: 0, edges: 0, last: 0, lastRep: "" }; this.encRef = this.bench.enc; this.lastEncRep = null; this.say("OK ZERO"); break;
+      case "M": if (v1 === 1 || v1 === 2) { f.md[v1] = v2; f.ms[v1] = v2 === 1 || v2 === 2 ? Math.max(0, Math.min(255, v3)) : 0; f.live = true; } else this.say("OK M ignored"); break;
+      case "D": if (v1 >= 1 && v1 <= 4) { f.d[v1] = v2 === 1 ? 1 : 0; f.live = true; } else this.say("OK D ignored"); break;
+      case "COMP": this.comp(!!v1); this.say("OK COMP"); break;
+      case "COMPLOOP": f.compLoop = !!v1; this.say("OK COMPLOOP"); break;
+      case "PUMP": f.pump = !!v1; this.say("OK PUMP"); break;
+      case "R": this.say("R " + f.pin + " " + this.raw(f.pin)); break;
+      case "TEL": f.tel = !!v1; this.say("OK TEL"); break;
+      default: this.say("ERR unknown");
+    }
+  }
+  hello() { this.say(`HELLO ME2110-BENCH 1 lib=1.3.0 fast=${this.fast} tel=1 sdlog=1 built=Dec_10_2026_09:00:00`); }
+  probe() {
+    const c = this.bench.card;
+    if (c === "none") return this.say("me2110: no SD card, not logging (checked in 3 ms)");
+    if (c === "exfat") return this.say("me2110: SD card is formatted exFAT, not logging. Use a card of 32 GB or less formatted FAT32.");
+    this.run++; this.f.logging = true; this.say(`me2110: SD card found, logging to RUN_${String(this.run).padStart(4, "0")}.TXT`);
+    if (this.prealloc) setTimeout(() => this.f.logging && this.say("me2110: SD log file is full, logging stops. Power-cycle to start a new file."), this.prealloc);
+  }
+  comp(on) { const f = this.f; if (on) { if (f.comp) return; f.comp = true; f.gate = false; f.gateCand = 0; f.gateSince = this.now(); if (f.hog < 4) f.timerRunning = true; } else { f.comp = false; f.gate = true; f.timerRunning = false; } }
+  updateGate() { const f = this.f, t = this.bench.track; if (!f.comp) return; if (t !== f.gateCand) { f.gateCand = t; f.gateSince = this.now(); } if (!!f.gateCand !== f.gate && this.now() - f.gateSince >= 20) f.gate = !!f.gateCand; }
+  setMode(m) {
+    const f = this.f;
+    if (["OUT", "GATE", "FALLBACK", "TM"].includes(f.mode)) { f.ms = [0, 0, 0]; f.d = [0, 0, 0, 0, 0]; f.live = false; }
+    f.mode = m; this.btnLast = []; this.lastO = ""; this.lastT = -1; this.lastW = -1; this.cnt = { presses: 0, edges: 0, last: 0, lastRep: "" }; f.pump = false;
+    if (m === "FALLBACK") { f.hog = f.timerRunning ? 3 : 4; this.say("TM " + f.hog); }
+    this.say("OK MODE " + m);
+  }
+  outputs() {
+    const f = this.f, on = f.gate, mc = n => !on || !f.ms[n] ? "0" : f.md[n] === 2 ? "R" : "F";
+    const blink = n => mc(n) === "R" ? (Math.floor(this.now() / 100) % 2) : mc(n) === "F" ? 1 : 0;
+    return `${mc(1)} ${mc(2)} ${blink(1)} ${blink(2)} ${[1, 2, 3, 4].map(i => on && f.d[i] ? 1 : 0).join("")}`;
+  }
+  // One simulated pass of loop(), or several when the loop is fast. Returns the pass duration in ms.
+  passMs() {
+    const f = this.f, fast = this.fast === "1";
+    let ms = 0.02;
+    const usT = this.bench.usPlug && this.bench.us != null && this.bench.us < 400 ? this.bench.us * 0.058 : 30;
+    if (!fast && (f.mode === "US" || (f.mode === "IN" && f.sens[0]))) ms += usT;
+    if (!fast && (f.mode === "LIDAR" || (f.mode === "IN" && f.sens[1]))) ms += this.bench.lidarPlug ? 33 : 50;
+    return ms + f.slow;
+  }
+  step() {
+    if (this.offline) return;
+    const now = this.now(), f = this.f;
+    if (this.sketch === "timeline") return this.tlStep(now);
+    if (!f.started) { if (this.attached && now - this.lastHello >= 500) { this.lastHello = now; this.hello(); } return; }
+    if (f.live && now - f.lastCmd > 600) { f.ms = [0, 0, 0]; f.d = [0, 0, 0, 0, 0]; f.live = false; this.say("WD"); }
+    if (f.comp && (f.timerRunning || f.pump)) this.updateGate();
+    const pm = this.passMs();
+    if (now - this.lastRead < pm && pm > 1) return;   // a slow pass is still running
+    const n = pm > 1 ? 1 : Math.round(5 / pm);
+    this.passes += n; this.lastRead = now;
+    const fast = this.fast === "1";
+    switch (f.mode) {
+      case "IN":
+        for (let i = 1; i <= 9; i++) { const v = this.readButton(i); if (v !== this.btnLast[i]) { this.btnLast[i] = v; this.say(`E ${now} ${i} ${v}`); } }
+        if (now - this.lastS >= 100) { this.lastS = now; this.say(`S ${now} ${this.bench.pot} ${this.bench.enc - this.encRef}`); }
+        if (f.sens[0] && now - this.lastSens >= 100) { this.lastSens = now; this.say(`U ${now} ${this.usVal()} ${fast ? 40 : Math.round(this.passMs() * 1000)}`); }
+        if (f.sens[1] && now - this.lastSens2 >= 100 || f.sens[1] && this.lastSens2 == null) { this.lastSens2 = now; this.say(`L ${now} ${this.lidarVal()} ${fast ? 60 : 33000}`); }
+        break;
+      case "COUNT": {
+        // A tap shorter than the pass is missed unless switches are timer-sampled (fast inputs).
+        // Fast inputs with a debounce window: a closure since the last read is reported once,
+        // while the sketch is polling (reads no more than 200 ms apart).
+        const v = fast && f.deb > 0 ? (this.raw(f.pin) || this.cnt.latched ? 1 : 0) : this.raw(f.pin);
+        this.cnt.latched = false;
+        if (v && !this.cnt.last) this.cnt.presses++;
+        this.cnt.last = v;
+        const rep = this.cnt.presses + " " + this.cnt.edges;
+        if (rep !== this.cnt.lastRep) { this.cnt.lastRep = rep; this.say("C " + rep); }
+        break; }
+      case "RESYNC": this.rawReport(now); break;
+      case "ENC": { const c = this.bench.enc - this.encRef; if (c !== this.lastEncRep && now - this.lastN >= 100) { this.lastEncRep = c; this.lastN = now; this.say(`N ${c} ${this.encDir || 0}`); } break; }
+      case "US": if (now - this.lastSens >= 100) { this.lastSens = now; this.say(`U ${now} ${this.usVal()} ${fast ? 40 : Math.round(this.passMs() * 1000)}`); } break;
+      case "LIDAR": if (now - this.lastSens >= 100) { this.lastSens = now; this.say(`L ${now} ${this.lidarVal()} ${fast ? 60 : 33000}`); } break;
+      case "OUT": case "GATE": case "TM": case "FALLBACK":
+        if (f.compLoop) this.comp(true);
+        if (f.mode === "FALLBACK") for (let i = 4; i <= 9; i++) { const v = this.readButton(i); if (v !== this.btnLast[i]) { this.btnLast[i] = v; this.say(`E ${now} ${i} ${v}`); } }
+        this.rawReport(now);
+        { const o = this.outputs(); if (o !== this.lastO) { this.lastO = o; this.say(`O ${now} ${o}`); } }
+        if (f.mode === "TM") this.tmStream(now);
+        break;
+    }
+    if (now - this.lastP >= 1000) { this.say("P " + Math.round(this.passes * 1000 / (now - this.lastP))); this.passes = 0; this.lastP = now; }
+  }
+  rawReport(now) {
+    const t = this.bench.track; if (t !== this.lastT) { this.lastT = t; this.say(`T ${now} ${t}`); }
+    const w = this.raw(this.f.pin); if (w !== this.lastW) { this.lastW = w; this.say(`W ${now} ${this.f.pin} ${w}`); }
+  }
+  usVal() { const b = this.bench; return !b.usPlug || b.us == null || b.us > 400 ? -1 : Math.round(b.us + (Math.random() - 0.5)); }
+  // Released library: a LIDAR that fails (or is unplugged after its start) is never started again
+  // until the Teensy restarts. With fast inputs on, the library retries once per second.
+  lidarVal() {
+    const b = this.bench, now = this.now();
+    if (!b.lidarPlug) { this.lidarInit = true; this.lidarOk = false; return -1; }
+    if (!this.lidarInit) { this.lidarInit = true; this.lidarOk = true; }
+    if (!this.lidarOk) { if (this.fast === "1" && now - (this.lastRetry || 0) >= 1000) { this.lastRetry = now; this.lidarOk = true; } else return -1; }
+    return b.lidar == null || b.lidar > 1200 ? 8190 : Math.round(b.lidar * (1 + (Math.random() - 0.5) * 0.02));
+  }
+  tm(c) {
+    if (this.sketch === "bench" && !this.f.tel) return;
+    if (c[0] !== "?") return;
+    if (c[1] === "H") this.tmHelloOut();
+    if (c[1] === "S") { this.f.streaming = true; this.lastSnap = 0; }
+    if (c[1] === "X") this.f.streaming = false;
+  }
+  tmHelloOut() { this.say(this.sketch === "timeline" ? "\x1eH 1 me2110=1.3.0 built=Dec 10 2026 09:00:00 w=matchClock:u" : "\x1eH 1 me2110=1.3.0 built=Dec 10 2026 09:00:00 w="); }
+  tmStream(now) {
+    const f = this.f; if (!f.streaming) return;
+    if (now - (this.lastSnap || 0) < 50) return;
+    const gap = this.stall ? this.stall : 1; this.stall = 0; this.lastSnap = now;
+    const o = this.outputs().split(" ");
+    const m = n => o[n - 1] === "F" ? "1," + f.ms[n] : o[n - 1] === "R" ? "2," + f.ms[n] : "1,0";
+    this.say(`\x1eS ${now} c=${f.comp ? 1 : 0} g=${f.gate ? 1 : 0} tr=${this.bench.track} o=${f.d.slice(1).join(",")} m1=${m(1)} m2=${m(2)} b=${this.bench.track},-,-,${this.bench.sw[4]},-,-,-,-,- u=- l=- p=${this.bench.pot} e=0,0 w=${this.tl ? this.tl.clock : ""} a=${gap} d=0`);
+  }
+  // A generated Timeline sketch (State Builder robustness fix): a 1 s hold before the track counts
+  // as open, then every block resets and the match clock restarts.
+  tlBoot() { this.tl = { running: false, start: 0, openSince: null, clock: 0, cmds: { m1: "1,0", m2: "1,0", o1: 0 }, ev: [] }; this.f.comp = true; this.f.gate = false; this.f.gateSince = this.now(); this.f.timerRunning = true; }
+  tlCmd(k, v, now) { if (this.tl.cmds[k] === v) return; this.tl.cmds[k] = v; if (this.f.streaming) this.say(`\x1eE ${now} ${k}=${v}`); }
+  tlStep(now) {
+    const tl = this.tl, f = this.f, prevGate = f.gate;
+    this.updateGate();
+    if (f.gate !== prevGate && f.streaming) this.say(`\x1eE ${now} g=${f.gate ? 1 : 0}`);
+    const tr = this.bench.track;
+    if (tr) { tl.openSince = null; if (!tl.running) { tl.running = true; tl.start = now; } }
+    else if (tl.running) { if (tl.openSince == null) tl.openSince = now; if (now - tl.openSince >= 1000) { tl.running = false; tl.clock = 0; this.tlCmd("m1", "1,0", now); this.tlCmd("m2", "1,0", now); this.tlCmd("o1", 0, now); } }
+    if (tl.running) {
+      tl.clock = now - tl.start; const s = tl.clock / 1000;
+      this.tlCmd("m1", s >= 0.1 && s < 6 ? "1,200" : "1,0", now);
+      this.tlCmd("m2", s >= 6 && s < 9 ? "2,150" : "1,0", now);
+      this.tlCmd("o1", s >= 9 && s < 12 ? 1 : 0, now);
+    }
+    if (f.streaming && now - (this.lastSnap || 0) >= 50) { this.lastSnap = now; this.say(`\x1eS ${now} c=1 g=${f.gate ? 1 : 0} tr=${tr} o=${tl.cmds.o1},0,0,0 m1=${tl.cmds.m1} m2=${tl.cmds.m2} b=${tr},-,-,-,-,-,-,-,- u=- l=- p=- e=0,0 w=${Math.round(tl.clock)} a=1 d=0`); }
+  }
+}
+
+// Automated steps: the runner talks to the robot's Teensy, prompts each action, checks what the
+// bench firmware (or the library's telemetry) reports, fills in record fields and ticks pass lines.
+// The tester still marks Pass, Fail or Skip. Routines are named by protocol tests in auto.r.
+const Auto = (() => {
+  let sim = null, link = null, useSim = !!store.get("bench:sim");
+  const st = { status: "idle", detail: "", msgs: [], seq: 0, lines: [], waiters: [] };
+  let run = null;   // the routine in progress
+
+  // ---------- messages
+  const num = x => x === undefined || x === "-" ? null : +x;
+  function parse(l) {
+    if (l[0] === RS) {
+      const k = l[1], body = l.slice(2).trim();
+      if (k === "H") return { k: "tH", raw: l };
+      if (k === "#") { const kv = {}; body.replace(/(\w+)=(\S+)/g, (_, a, b) => { kv[a] = b; }); return { k: "t#", kv, raw: l }; }
+      const parts = body.split(" "), t = +parts[0], kv = {};
+      parts.slice(1).forEach(p => { const i = p.indexOf("="); if (i > 0) kv[p.slice(0, i)] = p.slice(i + 1); });
+      if (k === "S") return { k: "tS", t, kv, a: +kv.a || 0, d: +kv.d || 0, tr: +kv.tr, g: +kv.g, w: kv.w };
+      if (k === "E") { const [key, val] = Object.entries(kv)[0] || []; return { k: "tE", t, key, val }; }
+      return { k: "t?", raw: l };
+    }
+    if (/^me2110:/.test(l)) return { k: "lib", text: l };
+    const p = l.trim().split(/\s+/), k = p[0];
+    switch (k) {
+      case "E": case "W": return { k, t: +p[1], n: +p[2], v: +p[3] };
+      case "T": return { k, t: +p[1], v: +p[2] };
+      case "O": return { k, t: +p[1], m1: p[2], m2: p[3], l1: +p[4], l2: +p[5], d: (p[6] || "0000").split("").map(Number) };
+      case "S": return { k, t: +p[1], pot: +p[2], enc: +p[3] };
+      case "U": case "L": return { k, t: +p[1], v: +p[2], us: +p[3] };
+      case "C": return { k, p: +p[1], e: +p[2] };
+      case "N": return { k, c: +p[1], d: +p[2] };
+      case "P": return { k, n: +p[1] };
+      case "TM": return { k, n: +p[1] };
+      case "R": return { k, n: +p[1], v: +p[2] };
+      default: return { k: k === "OK" ? "OK" : k === "READY" || k === "WD" || k === "ERR" || k === "HELLO" ? k : "text", text: l, arg: p.slice(1).join(" ") };
+    }
+  }
+  function onLine(l) {
+    const m = parse(l); m.seq = ++st.seq; m.at = Date.now();
+    st.msgs.push(m); if (st.msgs.length > 6000) st.msgs.splice(0, 3000);
+    if (m.k !== "tS" && m.k !== "P" && m.k !== "S" && m.k !== "U" && m.k !== "L" && m.k !== "O" && m.k !== "HELLO") { st.lines.push(l.replace(RS, "␞")); if (st.lines.length > 60) st.lines.shift(); }
+    for (const w of st.waiters.slice()) if (w.pred(m)) { st.waiters.splice(st.waiters.indexOf(w), 1); clearTimeout(w.timer); w.resolve(m); }
+    if (run) run.tickLive();
+    if (m.k === "HELLO" || m.k === "tH") renderBar();
+  }
+  function onStatus(s, detail) { st.status = s; st.detail = detail || ""; for (const w of st.waiters.slice()) if (w.onStatus) w.onStatus(s); renderBar(); }
+
+  function makeLink() {
+    if (link) { try { link.disconnect(); } catch (_) {} }
+    if (useSim) { if (!sim) sim = new Sim(); window.benchSim = sim; link = Link.sim({ status: onStatus, line: onLine }, sim); }
+    else link = new Link({ status: onStatus, line: onLine });
+    st.status = "idle"; renderBar(); renderSim();
+  }
+
+  // ---------- connection bar
+  const hello = () => { const h = link && link.hello || ""; const g = k => (h.match(new RegExp(k + "=(\\S+)")) || [])[1]; return { lib: g("lib"), fast: g("fast"), built: (g("built") || "").replace(/_/g, " ") }; };
+  function renderBar() {
+    const el = $("#linkbar"); if (!el) return;
+    const s = st.status, ok = s === "ready", h = hello();
+    const txt = { idle: "Not connected", unsupported: "This browser cannot open USB serial ports. Use Chrome or Edge on the GitHub Pages site.", cancelled: "No port chosen.", opening: "Opening the port", waiting: "Port open, waiting for the sketch to announce itself", ready: link && link.kind === "tm" ? "Connected to a sketch with telemetry" : "Connected to the bench firmware", lost: st.detail || "Connection lost", busy: "Another program has the port. Close the Arduino Serial Monitor or the Logic Sandbox, then connect again." }[s] || s;
+    const info = ok && link.kind === "bench" ? ` · me2110 ${esc(h.lib || "?")} · fast inputs ${esc(h.fast || "?")} · built ${esc(h.built || "?")}` : "";
+    el.innerHTML = `<span class="ldot ${ok ? "on" : s === "waiting" || s === "opening" || s === "lost" ? "wait" : ""}" aria-hidden="true"></span>
+      <span class="lst"><b>${useSim ? "Simulated Teensy: " : ""}${esc(txt)}</b>${info}</span>
+      <span class="lbtns">${s === "idle" || s === "cancelled" || s === "busy" || s === "unsupported" ? `<button type="button" class="btn pri" data-auto="connect">Connect Teensy</button>` : `<button type="button" class="btn" data-auto="disconnect">Disconnect</button>`}
+      <label class="simtog"><input type="checkbox" id="simtog" ${useSim ? "checked" : ""}> Simulated Teensy</label></span>
+      ${st.lines.length ? `<details class="llog"><summary>Serial messages</summary><pre>${esc(st.lines.slice(-30).join("\n"))}</pre></details>` : ""}`;
+  }
+
+  // ---------- simulated bench panel
+  function renderSim() {
+    const el = $("#simpanel"); if (!el) return;
+    el.hidden = !useSim; if (!useSim) return;
+    const b = sim.bench;
+    el.innerHTML = `<details${store.get("bench:simclosed") ? "" : " open"} id="simdet"><summary>Simulated bench: the Teensy's inputs, sensors and SD slot</summary><div class="simg">
+      <label>Sketch <select data-sim="sketch"><option value="bench"${sim.sketch === "bench" ? " selected" : ""}>Bench firmware</option><option value="timeline"${sim.sketch === "timeline" ? " selected" : ""}>Timeline sketch</option></select></label>
+      <label>Fast inputs <select data-sim="fast">${["none", "0", "1"].map(v => `<option${sim.fast === v ? " selected" : ""}>${v}</option>`).join("")}</select></label>
+      <button type="button" class="btn${b.track ? " pri" : ""}" data-sim="track">Track ${b.track ? "closed" : "open"}</button>
+      <button type="button" class="btn" data-sim="flick">Flick track</button>
+      <span class="simsw">${[4, 5, 6, 7, 8, 9].map(n => `<button type="button" class="btn${b.sw[n] ? " pri" : ""}" data-sim="sw" data-n="${n}" title="Hold to keep closed">${n}</button>`).join("")}<button type="button" class="btn" data-sim="tap">Tap 4</button></span>
+      <span class="simsw"><button type="button" class="btn" data-sim="enc" data-n="-${sim.cpr}">−1 rev</button><button type="button" class="btn" data-sim="enc" data-n="-5">−5</button><button type="button" class="btn" data-sim="enc" data-n="5">+5</button><button type="button" class="btn" data-sim="enc" data-n="${sim.cpr}">+1 rev</button></span>
+      <label>Pot <input type="range" min="0" max="1023" value="${b.pot}" data-sim="pot"></label>
+      <label>Ultrasonic cm <input type="range" min="2" max="450" value="${b.us ?? 450}" data-sim="us"></label>
+      <label><input type="checkbox" data-sim="usPlug" ${b.usPlug ? "checked" : ""}> Ultrasonic plugged in</label>
+      <label>LIDAR mm <input type="range" min="30" max="1300" value="${b.lidar ?? 1300}" data-sim="lidar"></label>
+      <label><input type="checkbox" data-sim="lidarPlug" ${b.lidarPlug ? "checked" : ""}> LIDAR plugged in</label>
+      <label>SD card <select data-sim="card">${[["none", "Empty slot"], ["fat", "FAT32 card"], ["exfat", "exFAT card"]].map(([v, l]) => `<option value="${v}"${b.card === v ? " selected" : ""}>${l}</option>`).join("")}</select></label>
+      <button type="button" class="btn" data-sim="pull">Pull card</button>
+      <button type="button" class="btn" data-sim="pulses">Pulse generator, 200</button>
+      <button type="button" class="btn" data-sim="power">Power cycle</button></div></details>`;
+  }
+  function simAct(el, ev) {
+    const a = el.dataset.sim, b = sim.bench;
+    if (ev === "change" || ev === "input") {
+      if (a === "sketch") { sim.sketch = el.value; sim.power(false); setTimeout(() => sim.power(true), 300); }
+      else if (a === "fast") sim.fast = el.value;
+      else if (a === "pot") b.pot = +el.value;
+      else if (a === "us") b.us = +el.value > 440 ? null : +el.value;
+      else if (a === "lidar") b.lidar = +el.value > 1250 ? null : +el.value;
+      else if (a === "usPlug" || a === "lidarPlug") b[a] = el.checked;
+      else if (a === "card") b.card = el.value;
+      return;
+    }
+    if (a === "track") { b.track = b.track ? 0 : 1; renderSim(); }
+    else if (a === "flick") { const v = b.track; b.track = v ? 0 : 1; setTimeout(() => { b.track = v; }, 120); setTimeout(() => { b.track = v ? 0 : 1; }, 260); setTimeout(() => { b.track = v; }, 380); }
+    else if (a === "tap") sim.press(4, 40);
+    else if (a === "enc") sim.turn(+el.dataset.n);
+    else if (a === "pull") { sim.pullCard(); renderSim(); }
+    else if (a === "pulses") sim.pulses(200, 10, 60);
+    else if (a === "power") { sim.power(false); setTimeout(() => sim.power(true), 600); }
+  }
+
+  // ---------- the routine context
+  class Stop extends Error {}
+  class Ctx {
+    constructor(t, r) { this.t = t; this.r = r; this.subs = {}; this.prompt = null; this.live = null; this.buttons = []; this.cancelled = false; this.fast = hello().fast; }
+    log(s) { (this.r.log = this.r.log || []).push(s); save(); renderLog(this.t); }
+    sub(i, ok, text) { if (this.cmp) { this.log("· " + text); return ok; } if (i == null) { this.log((ok ? "✓ " : "✗ ") + text); return ok; } this.subs[i] = (this.subs[i] ?? true) && !!ok; this.log((ok ? "✓ " : "✗ ") + text); return ok; }
+    rec(k, v) {
+      const f = (this.t.rec || []).find(x => x.k === k); if (!f) return;
+      if (this.cmp && !this.cmpKeys.has(k)) { this.log(`v1.2.0 build, ${f.l}: ${v}${f.u ? " " + f.u : ""} (not recorded)`); return; }
+      this.r.v[k] = String(v); save();
+      const inp = document.querySelector(`[data-v="${CSS.escape(k)}"]`);
+      if (inp) { inp.value = String(v); inp.dispatchEvent(new Event("input", { bubbles: true })); }
+      this.log(`Recorded ${f.l}: ${v}${f.u ? " " + f.u : ""}`);
+    }
+    inLimit(k) { const f = (this.t.rec || []).find(x => x.k === k); return f ? check(f, this.r.v[k]) !== "out" : true; }
+    check() { if (this.cancelled) throw new Stop(); }
+    mark() { return st.seq; }
+    since(m, k) { return st.msgs.filter(x => x.seq > m && (!k || x.k === k)); }
+    last(k, pred) { for (let i = st.msgs.length - 1; i >= 0; i--) { const m = st.msgs[i]; if (m.k === k && (!pred || pred(m))) return m; } return null; }
+    next(pred, ms, since) {
+      this.check();
+      if (since != null) { const hit = st.msgs.find(x => x.seq > since && pred(x)); if (hit) return Promise.resolve(hit); }
+      return new Promise(res => { const w = { pred, resolve: res, timer: ms ? setTimeout(() => { st.waiters.splice(st.waiters.indexOf(w), 1); res(null); }, ms) : 0 }; st.waiters.push(w); this.waiter = w; });
+    }
+    wait(ms) { this.check(); return new Promise(res => { this.sleep = setTimeout(res, ms); }).then(() => this.check()); }
+    send(c) { this.check(); return link.send(c); }
+    async ok(cmd, word) { const m = this.mark(); this.send(cmd); const r = await this.next(x => x.k === "OK" && x.arg.startsWith(word || cmd.split(" ")[0]), 2000, m); if (!r) throw new Error("No answer to " + cmd + ". Is the bench firmware running?"); return r; }
+    async mode(name) { const m = this.mark(); this.send("MODE " + name); if (!await this.next(x => x.k === "OK" && x.arg === "MODE " + name, 2000, m)) throw new Error("The bench firmware did not switch to " + name + "."); return m; }
+    out() { return this.last("O") || { m1: "?", m2: "?", l1: 0, l2: 0, d: [0, 0, 0, 0] }; }
+    track() { const m = this.last("T"); return m ? m.v : null; }
+    // Show a prompt. Resolves with { msg } when until() matches a new message, or { btn } on a button.
+    step(text, o = {}) {
+      this.check();
+      this.prompt = text; this.live = o.live || null; this.buttons = o.buttons || [];
+      renderCard();
+      return new Promise(res => {
+        const done = v => { this.prompt = null; this.live = null; this.buttons = []; if (w) { st.waiters.splice(st.waiters.indexOf(w), 1); clearTimeout(w.timer); } this.pick = null; renderCard(); res(v); };
+        this.pick = btn => done({ btn });
+        this.cancelPrompt = () => done({ cancelled: true });
+        let w = null;
+        if (o.until) {
+          const since = this.mark();
+          const hit = st.msgs.find(x => x.seq > since && o.until(x));
+          if (hit) return done({ msg: hit });
+          w = { pred: o.until, resolve: m => done({ msg: m }), timer: o.timeout ? setTimeout(() => done({ timeout: true }), o.timeout) : 0 };
+          st.waiters.push(w);
+        }
+      }).then(v => { this.check(); return v; });
+    }
+    async ask(q) { const r = await this.step(q, { buttons: ["Yes", "No"] }); return r.btn === "Yes"; }
+    async collect(k, ms, live) { const m = this.mark(); this.live = live || null; if (live) { this.prompt = this.prompt || "Measuring"; renderCard(); } await this.wait(ms); this.live = null; return this.since(m, k); }
+    // Restart the Teensy, wait for the bench firmware to announce itself, START it, and return the
+    // library's own messages from the first library call (the SD card check).
+    async restart() {
+      this.log("Restarting the Teensy");
+      this.send("RESTART");
+      const until = Date.now() + 12000;
+      await this.wait(400);
+      while (Date.now() < until && !(st.status === "ready" && link.kind === "bench" && !link.started && link.hello)) { await this.wait(100); if (st.status === "lost" && useSim === false) this.prompt = "Waiting for the Teensy to come back. If it does not reconnect, press Connect Teensy."; }
+      this.prompt = null;
+      if (!(st.status === "ready" && link.kind === "bench")) throw new Error("The Teensy did not come back after the restart.");
+      return this.start();
+    }
+    async start() {
+      const m = this.mark();
+      this.send("START");
+      const r = await this.next(x => x.k === "READY", 5000, m);
+      if (!r) throw new Error("The bench firmware did not answer START.");
+      link.started = true; this.fast = hello().fast;
+      const lib = this.since(m, "lib").map(x => x.text);
+      lib.forEach(x => this.log("Teensy: " + x));
+      return lib;
+    }
+    async read(pin) { const m = this.mark(); this.send("R"); const r = await this.next(x => x.k === "R", 2000, m); return r ? r.v : null; }
+    async tm() {
+      if (link.kind === "bench") { if (!link.started) await this.start(); await this.ok("TEL 1"); }
+      const m = this.mark(); link.askTelemetry(50);
+      const s = await this.next(x => x.k === "tS", 4000, m);
+      if (!s) throw new Error("No telemetry frames. The sketch needs robot.telemetry(true).");
+      return s;
+    }
+    tickLive() { if (this.live || this.prompt) renderCard(true); }
+  }
+
+  // ---------- routines
+  const med = a => { const s = a.slice().sort((x, y) => x - y); return s.length ? s[Math.floor(s.length / 2)] : null; };
+  const NAMES = { 1: "the track switch (input 1)", 4: "switch 4", 5: "switch 5", 6: "switch 6", 7: "switch 7", 8: "switch 8", 9: "switch 9" };
+  const R = {
+  inputs: { needs: "bench", run: async c => {
+    await c.restart(); await c.mode("IN");
+    for (const n of [1, 4, 5, 6, 7, 8, 9]) {
+      const m0 = c.mark();
+      const a = await c.step(`Close ${NAMES[n]} and hold it closed.`, { until: m => m.k === "E" && m.n === n && m.v === 1, buttons: ["Skip this input"] });
+      if (!a.msg) { c.sub(0, false, `Input ${n} skipped`); continue; }
+      const b = await c.step(`Release ${NAMES[n]}.`, { until: m => m.k === "E" && m.n === n && m.v === 0, buttons: ["Skip"] });
+      const stray = c.since(m0, "E").filter(m => m.n !== n && m.n > 3 && m.v === 1);
+      c.sub(0, !!b.msg && !stray.length, `Input ${n} reads 1 only while closed${stray.length ? `, but input ${stray[0].n} also read 1` : ""}`);
+    }
+    const m1 = c.mark(), enc = () => c.since(m1, "E").filter(m => m.n === 2 || m.n === 3);
+    await c.step("Turn the encoder shaft slowly through a few steps.", { until: () => enc().filter(m => m.n === 2).length >= 4 && enc().filter(m => m.n === 3).length >= 4, buttons: ["Done"], live: () => `Line A changes ${enc().filter(m => m.n === 2).length}, line B changes ${enc().filter(m => m.n === 3).length}` });
+    const ev = enc(); let alt = 0; for (let i = 1; i < ev.length; i++) if (ev[i].n !== ev[i - 1].n) alt++;
+    c.sub(1, ev.length >= 6 && alt >= (ev.length - 1) * 0.75, `Inputs 2 and 3 changed ${ev.length} times, alternating ${alt} of ${Math.max(0, ev.length - 1)}`);
+    let lo = 9999, hi = -1; const m2 = c.mark(), upd = () => { for (const m of c.since(m2, "S")) { lo = Math.min(lo, m.pot); hi = Math.max(hi, m.pot); } };
+    await c.step("Sweep the pot slowly from one end to the other and back.", { until: () => { upd(); return lo <= 20 && hi >= 1000; }, buttons: ["Done"], live: () => { upd(); return `Pot low ${lo === 9999 ? "-" : lo}, high ${hi < 0 ? "-" : hi}`; } });
+    upd(); c.rec("pmin", lo); c.rec("pmax", hi);
+    c.sub(2, lo < 50 && hi > 970, `Pot runs ${lo} to ${hi}`);
+  } },
+  outputs: { needs: "bench", run: async c => {
+    await c.mode("OUT");
+    const S = [["M 1 1 200", "M 1 1 0", o => o.m1 === "F", "l1", 1, "Motor 1 turns forward and its LED (D23) is solid"], ["M 1 2 200", "M 1 1 0", o => o.m1 === "R", "l1", 2, "Motor 1 turns in reverse and its LED blinks"],
+      ["M 2 1 200", "M 2 1 0", o => o.m2 === "F", "l2", 1, "Motor 2 turns forward and its LED (D22) is solid"], ["M 2 2 200", "M 2 1 0", o => o.m2 === "R", "l2", 2, "Motor 2 turns in reverse and its LED blinks"],
+      ...[1, 2, 3, 4].map(n => [`D ${n} 1`, `D ${n} 0`, o => o.d[n - 1] === 1, null, 0, `The load on DO${n} turns on`])];
+    for (const [on, off, want, led, kind, q] of S) {
+      const m = c.mark(); c.send(on); await c.wait(1000);
+      const o = c.out(), pins = want(o);
+      if (led) { const tog = c.since(m, "O").map(x => x[led]); let flips = 0; for (let i = 1; i < tog.length; i++) if (tog[i] !== tog[i - 1]) flips++;
+        c.sub(1, kind === 1 ? o[led] === 1 && flips <= 1 : flips >= 6, kind === 1 ? `${led === "l1" ? "D23" : "D22"} solid in forward` : `${led === "l1" ? "D23" : "D22"} blinked ${flips} times in 1 s in reverse`); }
+      const yes = await c.ask(q + "?");
+      c.sub(0, pins && yes, `${on}: pins ${pins ? "match" : "do not match"}, bench ${yes ? "confirmed" : "not confirmed"}`);
+      c.send(off); await c.wait(300);
+    }
+  } },
+  args: { needs: "bench", run: async c => {
+    await c.mode("OUT"); await c.wait(300);
+    const key = o => [o.m1, o.m2, o.l1, o.l2, o.d.join("")].join(" ");
+    const same = async (cmd, label) => { const before = key(c.out()), m = c.mark(); c.send(cmd); await c.wait(500); const ch = c.since(m, "O").some(o => key(o) !== before); c.sub(0, !ch, `${cmd} (${label}): ${ch ? "outputs changed" : "no effect"}`); };
+    await same("M 3 1 200", "motor 3"); await same("M 0 1 200", "motor 0"); await same("D 5 1", "MOSFET 5"); await same("D 0 1", "MOSFET 0");
+    c.send("M 1 1 200"); await c.wait(400); c.send("M 1 0 200"); await c.wait(400); c.sub(0, c.out().m1 === "0", "dir 0 stops Motor 1");
+    c.send("M 1 1 200"); await c.wait(300); c.send("M 1 3 200"); await c.wait(400); c.sub(0, c.out().m1 === "0", "dir 3 stops Motor 1");
+    c.send("M 1 1 255"); await c.wait(1200); c.send("M 1 1 300"); await c.wait(1200);
+    c.sub(0, c.out().m1 === "F" && await c.ask("Motor 1 ran at 255, then at speed 300. Did the speed stay the same?"), "speed 300 runs like 255");
+    c.send("M 1 1 -40"); await c.wait(400); c.sub(0, c.out().m1 === "0", "speed -40 clamps to 0");
+    c.send("M 1 1 0");
+  } },
+  gate: { needs: "bench", run: async (c, p) => {
+    await c.mode("GATE");
+    if (p.deb) await c.ok("DEB " + p.deb);
+    const on = o => o.m1 === "F" && o.d[0] === 1, off = o => o.m1 === "0" && o.d[0] === 0;
+    if (c.track() !== 0) await c.step("Open the track.", { until: m => m.k === "T" && m.v === 0, buttons: ["It is open"] });
+    await c.ok("COMP 1"); c.send("M 1 1 200"); c.send("D 1 1"); await c.wait(400);
+    c.sub(p.c17 ? null : 0, off(c.out()), "Track open: commanded outputs stay off (gate starts blocked)");
+    const cycle = async (i, pass) => {
+      const a = await c.step(`Close the track${i ? ` (${i} of ${p.closures})` : ""}.`, { until: m => m.k === "T" && m.v === 1 });
+      const o = await c.next(m => m.k === "O" && on(m), 400, a.msg.seq - 1) || (on(c.out()) ? c.out() : null);
+      c.sub(pass, !!o, o ? `Outputs on ${o.t - a.msg.t} ms after the track closed` : "Outputs did not turn on");
+      const b = await c.step("Open the track.", { until: m => m.k === "T" && m.v === 0 });
+      const f = await c.next(m => m.k === "O" && off(m), 400, b.msg.seq - 1) || (off(c.out()) ? c.out() : null);
+      c.sub(pass, !!f, f ? `Outputs off ${f.t - b.msg.t} ms after the track opened` : "Outputs stayed on with the track open");
+    };
+    if (p.c17) {
+      for (let i = 1; i <= p.closures; i++) await cycle(i, 0);
+      await c.step("Hold switch 4 down, then close the track.", { until: m => m.k === "T" && m.v === 1 });
+      await c.wait(400); c.sub(0, on(c.out()), "Outputs follow the track with a switch held");
+      await c.step("Release switch 4 and open the track.", { until: m => m.k === "T" && m.v === 0 }); await c.wait(300);
+      await c.ok("COMPLOOP 1"); c.log("Now calling competitionMode(true) on every pass");
+      for (let i = 1; i <= p.closures; i++) await cycle(i, 1);
+      await c.ok("COMPLOOP 0");
+    } else {
+      await cycle(0, 1);
+      await c.step("Close the track again.", { until: m => m.k === "T" && m.v === 1 }); await c.wait(300);
+      c.sub(1, on(c.out()), "Outputs back on by themselves");
+      const mf = c.mark();
+      await c.step("Flick the track open and closed as fast as possible a few times. Leave it closed, then press Done.", { buttons: ["Done"], live: () => `Track changes ${c.since(mf, "T").length}` });
+      await c.wait(400);
+      c.sub(2, on(c.out()) && c.track() === 1, `After ${c.since(mf, "T").length} track changes the outputs are ${on(c.out()) ? "on" : "off"}`);
+      c.send("M 1 1 0"); c.send("D 1 0"); await c.wait(300);
+      await c.step("Open the track.", { until: m => m.k === "T" && m.v === 0 });
+      await c.step("Close the track.", { until: m => m.k === "T" && m.v === 1 }); await c.wait(400);
+      c.sub(3, off(c.out()), "Commanded off before the dropout: outputs stay off when the track closes");
+    }
+    c.send("M 1 1 0"); c.send("D 1 0"); await c.ok("COMP 0");
+  } },
+  fallback: { needs: "bench", run: async c => {
+    const diffs = [];
+    await c.restart();
+    const m = c.mark(); await c.mode("FALLBACK");
+    const tm = c.since(m, "TM")[0]; const n = tm ? tm.n : null;
+    await c.ok("DEB 15");   // the switch filter also needs the tick: with every timer taken it runs inside readButton()
+    c.log(`The bench firmware holds ${n} IntervalTimers`); if (n !== 4) diffs.push(`only ${n} timers free for the sketch`);
+    if (c.track() !== 0) await c.step("Open the track.", { until: x => x.k === "T" && x.v === 0 });
+    await c.ok("COMP 1"); c.send("M 1 1 200"); c.send("D 1 1");
+    const on = o => o.m1 === "F" && o.d[0] === 1, off = o => o.m1 === "0" && o.d[0] === 0;
+    await c.step("Close the track.", { until: x => x.k === "T" && x.v === 1 }); await c.wait(500);
+    if (!c.sub(0, off(c.out()), "Track closed, nothing services the gate: outputs stay off")) diffs.push("outputs turned on with no gate service");
+    await c.ok("PUMP 1"); await c.wait(400);
+    if (!c.sub(0, on(c.out()), "moveMotor() every pass: outputs turn on")) diffs.push("outputs did not turn on under PUMP");
+    await c.step("Open the track.", { until: x => x.k === "T" && x.v === 0 }); await c.wait(400);
+    if (!c.sub(0, off(c.out()), "Track open: outputs turn off")) diffs.push("outputs stayed on with the track open");
+    await c.ok("PUMP 0");
+    await c.step("Close the track.", { until: x => x.k === "T" && x.v === 1 }); await c.wait(500);
+    if (!c.sub(0, off(c.out()), "No moveMotor() calls: outputs stay off")) diffs.push("outputs turned on without PUMP");
+    await c.ok("PUMP 1"); await c.wait(400);
+    if (!c.sub(0, on(c.out()), "PUMP again: outputs turn on")) diffs.push("outputs did not return under PUMP");
+    const ms = c.mark();
+    const sw = await c.step("Press switch 4 once.", { until: x => x.k === "E" && x.n === 4 && x.v === 1, buttons: ["Skip"], timeout: 15000 });
+    await c.wait(800);
+    const ups = c.since(ms, "E").filter(x => x.n === 4 && x.v === 1).length;
+    if (!c.sub(null, !!sw.msg && ups === 1, sw.msg ? `Switch 4 read ${ups === 1 ? "once" : ups + " times"} with the 15 ms filter running inside readButton()` : "Switch 4 not read")) diffs.push(sw.msg ? `switch 4 read ${ups} times for one press` : "switch 4 not read while the timers were taken");
+    await c.ok("DEB 0");
+    await c.ok("PUMP 0"); c.send("M 1 1 0"); c.send("D 1 0");
+    await c.restart(); const m2 = c.mark(); await c.mode("FALLBACK"); const tm2 = c.since(m2, "TM")[0];
+    c.sub(1, tm2 && tm2.n === n, `After a restart the sketch can take ${tm2 ? tm2.n : "?"} timers again`);
+    await c.restart();
+    c.rec("diff", diffs.length ? diffs.join("; ") : "none");
+  } },
+  count: { needs: "bench", run: async (c, p) => {
+    for (const ph of p.phases) {
+      if (c.cmp && !ph.k0) continue;
+      if (ph.fast && c.fast !== ph.fast) { c.log(`Skipped "${ph.say}": needs a build with fast inputs ${ph.fast}, this one reports ${c.fast}`); continue; }
+      if (ph.card) {
+        await c.step(ph.card === "none" ? "Take the card out of the Teensy's slot." : `Put ${ph.card} in the Teensy's slot.`, { buttons: ["Done"] });
+        const lib = await c.restart();
+        const found = lib.some(l => /logging to/.test(l));
+        c.sub(null, ph.card === "none" ? !found : found, ph.card === "none" ? "No card: not logging" : "Card found: " + (lib.find(l => /logging to/.test(l)) || "not logging"));
+      }
+      await c.mode("COUNT"); await c.ok("PIN " + (ph.pin || 4)); await c.ok("DEB " + (ph.deb || 0)); await c.ok("SLOW " + (ph.slow || 0)); await c.ok("ZERO");
+      let last = { p: 0, e: 0 }, changedAt = Date.now(); const m0 = c.mark(), cur = () => { const x = c.since(m0, "C").pop(); if (x && (x.p !== last.p || x.e !== last.e)) changedAt = Date.now(); if (x) last = x; return last; };
+      // Counting a pulse train: finish once the count has stopped changing for 4 s.
+      const idle = ph.auto ? setInterval(() => { cur(); if (last.p > 0 && Date.now() - changedAt > 4000 && c.pick) c.pick("Done"); }, 500) : 0;
+      const r = await c.step(ph.say, { until: ph.target && ph.auto ? x => x.k === "C" && x.p >= ph.target : null, buttons: [ph.optional ? "Skip" : null, "Done"].filter(Boolean), live: () => { const x = cur(); return `Count ${x.p}${ph.raw ? `, raw edges ${x.e}` : ""}`; } });
+      clearInterval(idle);
+      if (r.btn === "Skip") { c.log("Skipped: " + ph.say); continue; }
+      if (ph.auto && r.msg) await c.wait(1500);
+      const x = cur(), k = c.fast === "0" && ph.k0 ? ph.k0 : ph.k;
+      c.rec(k, x.p); if (ph.raw) c.rec(ph.raw, x.e);
+      if (ph.k0 && c.fast !== "1" && c.fast !== "0") c.log("This library build reports no fast inputs setting: the count reflects v1.2.0 switch reads.");
+      if (ph.pass != null && !(c.fast === "0" && ph.k0)) c.sub(ph.pass, ph.eq != null ? x.p === ph.eq : ph.gt != null ? x.p > ph.gt : ph.lt != null ? x.p < ph.lt : true, `${ph.label || "Count"}: ${x.p}${ph.eq != null ? ` (target ${ph.eq})` : ""}`);
+    }
+    await c.ok("SLOW 0"); await c.ok("DEB 0");
+  } },
+  resync: { needs: "bench", run: async c => {
+    await c.ok("DEB 10"); await c.ok("PIN 5"); await c.mode("RESYNC");
+    const raw = () => { const w = c.last("W", x => x.n === 5); return w ? w.v : 0; };
+    if (raw()) await c.step("Release switch 5.", { until: x => x.k === "W" && x.n === 5 && x.v === 0 });
+    await c.wait(400); let v = await c.read();
+    c.sub(0, v === 0, `Switch 5 open: readButton(5) = ${v}`);
+    await c.step("Press and hold switch 5.", { until: x => x.k === "W" && x.n === 5 && x.v === 1 }); await c.wait(400);
+    v = await c.read(); c.sub(0, v === 1, `Held closed, first read: readButton(5) = ${v}${v === 0 ? " (stale)" : ""}`);
+    await c.step("Release switch 5.", { until: x => x.k === "W" && x.n === 5 && x.v === 0 }); await c.wait(400);
+    v = await c.read(); c.sub(0, v === 0, `Released: readButton(5) = ${v}`);
+    await c.ok("DEB 0");
+  } },
+  encoder: { needs: "bench", run: async c => {
+    await c.mode("ENC"); await c.ok("ZERO");
+    const cnt = () => { const n = c.last("N"); return n ? n.c : 0; }, dir = () => { const n = c.last("N"); return n ? n.d : 0; };
+    await c.step("Turn the shaft forward a little.", { until: x => x.k === "N" && x.c > 0, live: () => `Count ${cnt()}, dir ${dir()}` });
+    c.sub(null, dir() === 1, `Forward: count rises, dir ${dir()}`);
+    await c.step("Line the shaft up with your mark, then press Done.", { buttons: ["Done"], live: () => `Count ${cnt()}` }); await c.wait(300);
+    const c0 = cnt();
+    await c.step("Turn exactly one revolution forward, back to the mark, then press Done.", { buttons: ["Done"], live: () => `Count ${cnt()} (${cnt() - c0} from the mark)` }); await c.wait(300);
+    const cpr = cnt() - c0; c.rec("cpr", cpr);
+    await c.step("Turn exactly one revolution back to the mark, then press Done.", { buttons: ["Done"], live: () => `Count ${cnt()} (${cnt() - c0} from the mark)` }); await c.wait(300);
+    c.sub(null, Math.abs(cnt() - c0) <= 2 && dir() === -1, `Back at the mark: ${cnt() - c0} from start, dir ${dir()}`);
+    const ms = c.mark(); await c.step("Let go of the shaft.", { buttons: ["Done"] }); await c.wait(1500);
+    c.sub(null, !c.since(ms, "N").some(x => x.d === 1) && dir() === -1, `Stopped: dir stays ${dir()}`);
+    await c.step("Spin quickly back and forth for a few seconds, return to the mark, then press Done.", { buttons: ["Done"], live: () => `Count ${cnt()} (${cnt() - c0} from the mark)` }); await c.wait(300);
+    c.sub(1, Math.abs(cnt() - c0) <= 2, `After spinning: ${cnt() - c0} counts from the mark`);
+  } },
+  rate: { needs: "bench", run: async c => {
+    await c.mode("IN"); await c.ok("DEB 15"); await c.ok("SENS 1 1");
+    const p = await c.collect("P", 5500, () => "Measuring loop rate");
+    const ps = med(p.map(x => x.n)); c.rec("ps", ps);
+    c.sub(0, p.length >= 4, `${p.length} rate lines in 5.5 s`);
+    const u = c.last("U"), l = c.last("L");
+    c.sub(1, !!u && !!l, `Ultrasonic ${u ? u.v : "none"} cm, LIDAR ${l ? l.v : "none"} mm`);
+    c.sub(2, ps >= 10000, `${ps} passes/s`);
+    await c.ok("SENS 0 0"); await c.ok("DEB 0");
+  } },
+  range: { needs: "bench", run: async (c, p) => {
+    const us = p.sensor === "US", K = us ? "U" : "L", unit = us ? "cm" : "mm", name = us ? "ultrasonic" : "LIDAR";
+    if (p.restart) await c.restart();
+    await c.mode(us ? "US" : "LIDAR");
+    const now = () => { const x = c.last(K); return x ? x.v : "-"; };
+    const readN = async ms => { const xs = await c.collect(K, ms, () => `Reading ${now()} ${unit}`); return xs; };
+    for (const pt of c.cmp ? [] : p.points || []) {
+      const r = await c.step(`Place the target ${pt.d} ${unit} from the ${name}, square to it. Press Read when it is steady.`, { buttons: ["Read", "Skip"], live: () => `Reading ${now()} ${unit}` });
+      if (r.btn === "Skip") continue;
+      const xs = await readN(1000), v = med(xs.map(x => x.v)); c.rec(pt.k, v);
+      if (pt.pass != null) c.sub(pt.pass, pt.far ? v >= 1000 : c.inLimit(pt.k), `${pt.d} ${unit} reads ${v}`);
+      if (pt.follow != null) c.sub(pt.follow, xs.length >= 5, `${xs.length} readings in 1 s`);
+    }
+    if (p.open) {
+      await c.step(`Aim the ${name} at open space, nothing within ${us ? "4 m" : "1.3 m"}. Press Read.`, { buttons: ["Read"], live: () => `Reading ${now()} ${unit}` });
+      const m = c.mark(); const xs = await readN(2200), v = med(xs.map(x => x.v)), ps = med(c.since(m, "P").map(x => x.n));
+      if (p.open.k) c.rec(p.open.k, v);
+      if (p.open.pass != null) c.sub(p.open.pass, us ? v === -1 : v >= 1000, `Open space reads ${v}`);
+      if (p.rt) c.rec(p.rt, +(med(xs.map(x => x.us)) / 1000).toFixed(2));
+      if (p.lr) c.rec(p.lr, ps);
+      if (p.ps) c.rec(c.fast === "0" && p.ps0 ? p.ps0 : p.ps, ps);
+      if (p.open.same != null) c.sub(p.open.same, ps >= 10000, `${ps} passes/s with no target`);
+    }
+    if (p.unplug && !c.cmp) {
+      await c.step(`Unplug the ${name} connector, then press Read.`, { buttons: ["Read"] });
+      if (p.unplug.restart) { await c.restart(); await c.mode(us ? "US" : "LIDAR"); }
+      const m = c.mark(); const xs = await readN(3000), vals = xs.map(x => x.v), lo = Math.min(...c.since(m, "P").map(x => x.n));
+      const steady = vals.length && vals.every(v => v === -1);
+      if (p.unplug.k) c.rec(p.unplug.k, steady ? -1 : vals.find(v => v !== -1));
+      if (p.unplug.pass != null) c.sub(p.unplug.pass, steady, steady ? "Unplugged reads a steady -1" : `Unplugged read ${[...new Set(vals)].slice(0, 5).join(", ")}`);
+      if (p.unplug.low) c.rec(p.unplug.low, lo);
+      if (p.unplug.recover || p.unplug.recoverPass != null) {
+        await c.step(`Plug the ${name} back in, and press Plugged in at the same moment.`, { buttons: ["Plugged in"] });
+        const t0 = Date.now(), ok = await c.next(x => x.k === K && x.v > 0, 10000);
+        const s = ok ? +((Date.now() - t0) / 1000).toFixed(1) : "none in 10 s"; if (p.unplug.recover) c.rec(p.unplug.recover, s);
+        if (p.unplug.recoverPass != null) c.sub(p.unplug.recoverPass, ok && s <= (p.unplug.within || 2), `Reading back ${ok ? s + " s" : "never"} after plugging in`);
+      } else {
+        await c.step(`Plug the ${name} back in.`, { buttons: ["Done"] });
+        if (p.unplug.restart) await c.restart();
+      }
+    }
+    if (p.cold && !c.cmp) {
+      await c.step(`Unplug the ${name} again, then press Restart.`, { buttons: ["Restart"] });
+      await c.restart(); await c.mode(us ? "US" : "LIDAR"); await c.wait(1000);
+      await c.step(`Plug the ${name} in, and press Plugged in at the same moment.`, { buttons: ["Plugged in"] });
+      const t0 = Date.now(), ok = await c.next(x => x.k === K && x.v > 0, 10000);
+      const s = ok ? +((Date.now() - t0) / 1000).toFixed(1) : "none in 10 s"; c.rec(p.cold.k, s);
+      if (p.cold.pass != null) c.sub(p.cold.pass, ok && s <= 2, `Reading back ${ok ? s + " s" : "never"} after a cold start`);
+    }
+  } },
+  sdboot: { needs: "bench", run: async (c, p) => {
+    await c.step(p.prompt, { buttons: ["Done"] });
+    const lib = await c.restart(), line = lib.join(" ");
+    if (p.expect === "none") { const m = line.match(/no SD card, not logging \(checked in (\d+) ms\)/); if (m) c.rec(p.k, +m[1]); c.sub(0, !!m, m ? "No-card message appeared" : "No-card message missing: " + (line || "nothing printed")); }
+    if (p.expect === "exfat") c.sub(0, /exFAT, not logging/.test(line), /exFAT/.test(line) ? "exFAT message appeared" : "exFAT message missing: " + (line || "nothing printed"));
+    await c.mode("IN"); const ok = await c.next(x => x.k === "P", 2500);
+    c.sub(1, !!ok, ok ? `Robot runs: ${ok.n} passes/s` : "No loop activity after start-up");
+  } },
+  sdfull: { needs: "bench", run: async c => {
+    await c.step("Upload the bench firmware built with ME2110_SDLOG_PREALLOC (64UL * 1024UL), then put Card A in the slot.", { buttons: ["Done"] });
+    const lib = await c.restart();
+    if (!c.sub(null, lib.some(l => /logging to/.test(l)), lib[0] || "No SD message")) return;
+    await c.mode("IN"); const t0 = Date.now();
+    const full = await c.step("Logging. Waiting for the file to fill (15 to 30 s).", { until: x => x.k === "lib" && /log file is full/.test(x.text), timeout: 120000, buttons: ["Stop waiting"], live: () => `${Math.round((Date.now() - t0) / 1000)} s` });
+    if (full.msg) c.rec("t", Math.round((Date.now() - t0) / 100) / 10);
+    const ok = await c.next(x => x.k === "P", 2500);
+    c.sub(0, !!full.msg && !!ok, full.msg ? `Robot still running after "file is full": ${ok ? ok.n + " passes/s" : "no"}` : "The file-full message never came");
+  } },
+  cardpull: { needs: "bench", run: async c => {
+    const session = async (say, k) => {
+      await c.step("Put Card A fully into the slot.", { buttons: ["Done"] });
+      const lib = await c.restart(); c.sub(null, lib.some(l => /logging to/.test(l)), lib[0] || "No SD message");
+      await c.mode("TM"); await c.tm(); c.send("M 1 1 150");
+      const m = c.mark();   // the stall happens the moment the card goes, before Done is pressed
+      await c.step(say, { buttons: ["Done"], live: () => { const s = c.since(m, "tS"); return `Largest gap so far ${Math.max(0, ...s.map(x => x.a))} ms`; } });
+      const t0 = Date.now();
+      await c.collect("tS", 10000, () => `Watching ${Math.max(0, 10 - Math.round((Date.now() - t0) / 1000))} s more`);
+      const fr = c.since(m, "tS").filter(x => x.at >= t0 - 1000 || x.a > 1);
+      const a = Math.max(0, ...fr.map(x => x.a)); c.rec(k, a);
+      const after = c.since(m, "tS").filter(x => x.at >= t0);
+      c.sub(0, after.length >= 120 && c.since(m, "P").length >= 8, `${after.length} frames in the 10 s after, largest gap ${a} ms`);
+      c.send("M 1 1 0"); link.send(RS + "?X");
+    };
+    await session("Pull the card out of the slot now, then press Done. Leave everything else running.", "p");
+    await session("Tap the card partly out and back in, as vibration would, then press Done.", "t");
+    c.sub(1, true, "Gaps recorded. Under 20 ms means a loose card is harmless.");
+  } },
+  timeline: { needs: "tm", run: async c => {
+    if (link.kind === "bench") throw new Error("This test needs a Timeline sketch from the State Builder on the Teensy, not the bench firmware. Upload one, then connect again.");
+    await c.tm();
+    const cmds = m => c.since(m, "tE").filter(x => /^(m\d|o\d)$/.test(x.key));
+    const tr = () => { const s = c.last("tS"); return s ? s.tr : null; };
+    if (tr() !== 0) { await c.step("Open the track and hold it open for 2 s.", { until: x => x.k === "tS" && x.tr === 0, buttons: ["It is open"] }); await c.wait(2000); }
+    const m0 = c.mark();
+    await c.step("Close the track to start the match.", { until: x => x.k === "tS" && x.tr === 1 });
+    const first = await c.next(x => x.k === "tE" && /^(m\d|o\d)$/.test(x.key) && !/^1,0$|^0$/.test(x.val), 3000, m0);
+    if (first) c.log(`Opening move: ${first.key}=${first.val} at ${first.t} ms`);
+    await c.step("About 10 s into the match, flick the track open and closed in well under 1 s. Leave it closed, then press Done.", { buttons: ["Done"], live: () => { const s = c.last("tS"); return s ? `Match clock ${Math.round((+s.w || 0) / 1000)} s, track ${s.tr ? "closed" : "open"}` : ""; } });
+    const mf = c.mark() - 0;
+    const gs = c.since(m0, "tE").filter(x => x.key === "g");
+    const offAt = gs.filter(x => x.val === "0").pop(), onAt = gs.filter(x => x.val === "1").pop();
+    c.sub(0, !!offAt && !!onAt && onAt.t > offAt.t, offAt ? `Gate closed and reopened (${onAt ? onAt.t - offAt.t : "?"} ms blocked)` : "The gate never closed during the flick");
+    await c.wait(1500);
+    const again = cmds(mf).filter(x => first && x.key === first.key && x.val === first.val);
+    const clk = c.since(mf, "tS").map(x => +x.w || 0);
+    c.sub(1, !again.length && clk.every((v, i) => !i || v >= clk[i - 1]), again.length ? "The opening move ran again after the flick" : "Sequence carried on, match clock never reset");
+    await c.step("Open the track and hold it open for over 2 s, then close it.", { until: x => x.k === "tS" && x.tr === 1 && c.since(mf, "tS").filter(y => y.tr === 0).length >= 30, buttons: ["Done"] });
+    const mr = c.mark() - 1; await c.wait(1500);
+    const re = cmds(mr).filter(x => first && x.key === first.key && x.val === first.val);
+    c.sub(2, !!re.length, re.length ? "Held open: the sequence started again from zero" : "Held open: the opening move did not run again");
+    await c.step("With the track closed, cut power to the Teensy and restore it. Press Done once it is back.", { buttons: ["Done"] });
+    const mb = c.mark(); await c.tm(); await c.wait(1500);
+    // Commands made at power-up come before streaming starts, so read the first snapshots: their
+    // time stamp is milliseconds since the Teensy started.
+    const fr = c.since(mb, "tS"), busy = x => x.kv.m1 !== "1,0" || x.kv.m2 !== "1,0" || String(x.kv.o || "").split(",").includes("1");
+    const hit = fr.find(busy), f0 = fr[0];
+    c.rec("bo", hit ? `Outputs on ${(hit.t / 1000).toFixed(1)} s after power-up with the track closed (m1=${hit.kv.m1}, m2=${hit.kv.m2}, o=${hit.kv.o})` : `No output commanded in the first ${f0 ? (fr[fr.length - 1].t / 1000).toFixed(1) : "?"} s after power-up`);
+  } },
+  telemon: { needs: "tm", run: async (c, p) => {
+    if (link.kind === "bench") { if (!link.started) await c.start(); await c.mode("TM"); }
+    await c.tm();
+    for (const ph of p.phases) {
+      await c.step(ph.say, { buttons: ["Measure"] });
+      const fr = await c.collect("tS", 3000, () => "Measuring for 3 s");
+      if (p.fps) c.rec(p.fps, +(fr.length / 3).toFixed(1));
+      if (p.drop) c.rec(p.drop, fr.reduce((s, x) => s + x.d, 0));
+      if (ph.a) c.rec(ph.a, med(fr.map(x => x.a)));
+    }
+    c.log("Disconnect here before connecting the Logic Sandbox: only one program can hold the port.");
+  } }
+  };
+
+  // ---------- SD RUN files
+  function parseRun(text) {
+    const body = text.replace(/[\x00\xff�]+$/, ""), o = { bytes: body.length, closures: 0, first: null, last: null, stats: 0 };
+    let tr = null;
+    for (const l of body.split("\n")) {
+      if (l[0] !== RS) continue;
+      if (l.startsWith(RS + "#sd open")) { l.replace(/(\w+)=(\S+)/g, (_, a, b) => { o[a] = b; }); if (o.trimmed) o.trimmedSize = +o.trimmed.split(":")[1]; }
+      else if (l.startsWith(RS + "#sd t=")) { o.stats++; const kv = {}; l.replace(/(\w+)=(\S+)/g, (_, a, b) => { kv[a] = +b; });
+        for (const k of ["wmax_us", "gapmax", "hi"]) o[k] = Math.max(o[k] || 0, kv[k] || 0);
+        for (const k of ["busy", "over", "wn"]) o[k] = kv[k]; }
+      else if (l.startsWith(RS + "#sd full")) o.full = true;
+      else if (l[1] === "S") { const t = +l.slice(3).split(" ")[0], m = l.match(/ tr=(\d)/); if (o.first == null) o.first = t; o.last = t; if (m) { const v = +m[1]; if (tr === 0 && v === 1) o.closures++; tr = v; } }
+    }
+    o.seconds = o.first != null ? (o.last - o.first) / 1000 : 0;
+    o.growth = o.seconds > 0 ? +(o.bytes / 1024 / o.seconds).toFixed(2) : null;
+    return o;
+  }
+  function readFile(t, i, file) {
+    const spec = t.sdfile.files[i], r = tr(t.id);
+    file.text().then(text => {
+      const o = parseRun(text), c = new Ctx(t, r);
+      c.log(`${spec.label || "RUN file"}: ${file.name}, ${o.bytes} bytes, ${o.seconds.toFixed(1)} s, ${o.stats} #sd lines${o.full ? ", file full" : ""}`);
+      for (const [field, k] of Object.entries(spec.map || {})) { const v = field === "trimmed" ? o.trimmedSize : o[field]; if (v != null && v !== "") c.rec(k, v); else c.log(`No ${field} in this file`); }
+      for (const ch of spec.pass || []) { const v = o[ch.f]; c.sub(ch.i, ch.eq != null ? v === ch.eq : ch.max != null ? v <= ch.max : v != null, `${ch.label || ch.f}: ${v ?? "none"}`); }
+      applySubs(c);
+    });
+  }
+
+  // ---------- running
+  function applySubs(c) {
+    for (const [i, ok] of Object.entries(c.subs)) { c.r.c[i] = ok; }
+    save(); renderTest(); renderSide(); renderTop();
+  }
+  async function start(t) {
+    if (run) return;
+    const spec = t.auto, rt = R[spec.r], r = tr(t.id);
+    if (!rt) return;
+    if (!link || !(st.status === "ready" || (rt.needs === "tm" && st.status === "waiting"))) { flashCard("Connect the Teensy first."); return; }
+    if (rt.needs === "bench" && link.kind !== "bench") { flashCard("This test needs the bench firmware (ME2110_Bench.ino) on the Teensy."); return; }
+    // A test with v1.2.0 comparison fields, run on a build that reports fast inputs 0, records only
+    // those fields and leaves the default build's results and pass lines alone.
+    const cmpKeys = new Set((JSON.stringify(spec).match(/"(k0|ps0)":"[^"]+"/g) || []).map(x => x.split(":")[1].replace(/"/g, "")));
+    const cmp = cmpKeys.size > 0 && hello().fast === "0";
+    if (!cmp) r.log = [];
+    const c = new Ctx(t, r); c.cmp = cmp; c.cmpKeys = cmpKeys; run = c;
+    c.log(cmp ? `Comparison run on a v1.2.0 build (fast inputs 0), ${nowStamp()}: only the v1.2.0 fields are recorded` : `Automated run, ${nowStamp()}`);
+    try {
+      if (rt.needs === "bench" && !link.started) await c.start();
+      await rt.run(c, spec);
+      c.log("Automated steps finished. Review the results, then mark the test.");
+    } catch (e) {
+      if (e instanceof Stop) c.log("Stopped."); else c.log("✗ " + (e.message || e));
+      try { if (link.kind === "bench") { link.send("M 1 1 0"); link.send("M 2 1 0"); for (let d = 1; d <= 4; d++) link.send(`D ${d} 0`); link.send("COMP 0"); link.send("MODE IDLE"); } } catch (_) {}
+    }
+    run = null; applySubs(c);
+  }
+  function stop() { if (!run) return; run.cancelled = true; clearTimeout(run.sleep); if (run.cancelPrompt) run.cancelPrompt(); for (const w of st.waiters.splice(0)) { clearTimeout(w.timer); w.resolve(null); } }
+  let flashMsg = "";
+  function flashCard(s) { flashMsg = s; renderCard(); setTimeout(() => { flashMsg = ""; renderCard(); }, 5000); }
+
+  // ---------- the card in each test
+  function cardHtml(t) {
+    if (!t.auto && !t.sdfile) return "";
+    const r = (run && run.t.id === t.id) ? run.r : tr(t.id);
+    const busy = run && run.t.id === t.id, other = run && run.t.id !== t.id;
+    const rt = t.auto && R[t.auto.r];
+    const ready = !!link && (rt && rt.needs === "tm" ? st.status === "ready" || st.status === "waiting" : st.status === "ready" && link.kind === "bench");
+    let h = `<div class="card auto" id="autocard"><h3>Automated steps</h3>`;
+    if (t.auto) {
+      if (!busy) h += `<p class="hint" style="margin-top:0">${esc(t.auto.note || (rt && rt.needs === "tm" ? "Needs a sketch with robot.telemetry(true) on the Teensy. The runner prompts each action and reads the telemetry." : "Needs ME2110_Bench.ino on the Teensy. The runner prompts each action, checks what the firmware reports, and fills in the values below."))}</p>
+        <div class="bar" style="margin:8px 0"><button type="button" class="btn pri" data-auto="run" ${ready && !other ? "" : "disabled"}>Run automated steps</button>${ready ? "" : `<span class="hint">${other ? "Another test is running." : "Connect the Teensy above first."}</span>`}</div>`;
+      else h += `<div class="prompt" aria-live="assertive"><p class="ptext">${esc(run.prompt || "Working")}</p><p class="plive">${run.live ? esc(run.live()) : ""}</p>
+        <div class="bar">${run.buttons.map((b, i) => `<button type="button" class="btn${i === run.buttons.length - 1 ? " pri" : ""}" data-auto="pick" data-b="${esc(b)}">${esc(b)}</button>`).join("")}<button type="button" class="btn" data-auto="stop">Stop</button></div></div>`;
+    }
+    if (t.sdfile && !t.auto) h += `<p class="hint" style="margin-top:0">Reads a RUN file from the card: the open line, every #sd line and the track closures. Values fill in below.</p>`;
+    if (t.sdfile) h += `<div class="bar" style="margin:8px 0">${t.sdfile.files.map((f, i) => `<label class="btn" for="sdf-${i}" style="display:inline-flex;align-items:center">${esc(f.button || "Read RUN file")}</label><input type="file" class="sr" id="sdf-${i}" data-sdfile="${i}" accept=".txt,.TXT">`).join("")}</div>`;
+    if (flashMsg) h += `<p class="hint" style="color:var(--bad)">${esc(flashMsg)}</p>`;
+    return h + `<div class="alogwrap">${logHtml(r, busy)}</div></div>`;
+  }
+  function logHtml(r, busy) {
+    const log = (r && r.log) || [];
+    const n = log.filter(x => x[0] === "✓").length, f = log.filter(x => x[0] === "✗").length;
+    return log.length ? `<details class="alog"${busy ? " open" : ""}><summary>Automation log: ${n} ${n === 1 ? "check" : "checks"} passed, ${f} failed</summary><ul>${log.map(x => `<li class="${x[0] === "✓" ? "ok" : x[0] === "✗" ? "no" : ""}">${esc(x)}</li>`).join("")}</ul></details>` : "";
+  }
+  // Log lines update only the log, so a prompt's buttons are never rebuilt under the pointer.
+  function renderLog(t) { const el = $("#autocard .alogwrap"); if (el && run_cur() === t.id) { const r = run && run.t.id === t.id ? run.r : tr(t.id); el.innerHTML = logHtml(r, !!run); const ul = el.querySelector("ul"); if (ul) ul.scrollTop = ul.scrollHeight; } }
+  let rafPending = false;
+  function renderCard(soft) {
+    const el = $("#autocard"); if (!el) return;
+    const t = seqTests().find(x => x.id === run_cur()); if (!t) return;
+    // Live updates touch only the readout line, so the buttons stay put while messages stream in.
+    if (soft) { if (rafPending) return; rafPending = true; requestAnimationFrame(() => { rafPending = false; const pl = $("#autocard .plive"); if (pl && run && run.live) pl.textContent = run.live(); }); return; }
+    el.outerHTML = cardHtml(t);
+  }
+  function click(b) {
+    const a = b.dataset.auto;
+    if (a === "connect") { if (!link) makeLink(); link.connect(); }
+    else if (a === "disconnect") { stop(); link.disconnect(); }
+    else if (a === "run") { const t = seqTests().find(x => x.id === run_cur()); if (t) start(t); }
+    else if (a === "stop") stop();
+    else if (a === "pick" && run && run.pick) run.pick(b.dataset.b);
+  }
+  function change(el, ev) {
+    if (el.id === "simtog") { useSim = el.checked; store.set("bench:sim", useSim); stop(); makeLink(); renderAll(); return true; }
+    if (el.dataset.sim !== undefined) { simAct(el, ev); return true; }
+    if (el.dataset.sdfile !== undefined && el.files && el.files[0]) { const t = seqTests().find(x => x.id === run_cur()); if (t) readFile(t, +el.dataset.sdfile, el.files[0]); el.value = ""; return true; }
+    return false;
+  }
+  function simButton(b) { if (b.dataset.sim === undefined) return false; if (b.dataset.sim === "sw") { const n = +b.dataset.n; sim.hold(n, sim.bench.sw[n] ? 0 : 1); renderSim(); } else simAct(b, "click"); return true; }
+  document.addEventListener("toggle", e => { if (e.target.id === "simdet") store.set("bench:simclosed", !e.target.open); }, true);
+  makeLink();
+  return window.benchAuto = { cardHtml, renderBar, renderSim, click, change, simButton, start, stop, parseRun, routines: R, get sim() { return sim; }, get link() { return link; }, get running() { return !!run; } };
+})();
+
 document.addEventListener("click", e => {
   const b = e.target.closest("button,[data-go]"); if (!b) return;
+  if (b.dataset.auto !== undefined) { Auto.click(b); return; }
+  if (Auto.simButton(b)) return;
   if (b.dataset.go) { go(b.dataset.go, true); return; }
   if (b.dataset.r) { const r = tr(run().cur); r.res = r.res === b.dataset.r ? "" : b.dataset.r; r.at = nowStamp(); save(); renderAll(); const nb = document.querySelector(`[data-r="${b.dataset.r}"]`); nb && nb.focus(); return; }
   if (b.dataset.step) { const seq = seqTests(), i = seq.findIndex(t => t.id === run().cur) + +b.dataset.step; if (seq[i]) go(seq[i].id, true); return; }
@@ -475,6 +1417,7 @@ document.addEventListener("click", e => {
 });
 document.addEventListener("change", e => {
   const el = e.target, r = run();
+  if (Auto.change(el, "change")) return;
   if (el.dataset.s !== undefined) { tr(r.cur).s[el.dataset.s] = el.checked; el.closest("li").classList.toggle("on", el.checked); save(); renderSide(); }
   else if (el.dataset.c !== undefined) { tr(r.cur).c[el.dataset.c] = el.checked; el.closest("li").classList.toggle("on", el.checked); save(); renderSide(); }
   else if (el.dataset.rl !== undefined) { r.rel = r.rel || {}; r.rel[el.dataset.rl] = el.checked; el.closest("li").classList.toggle("on", el.checked); save(); }
@@ -484,6 +1427,7 @@ document.addEventListener("change", e => {
 });
 document.addEventListener("input", e => {
   const el = e.target, r = run();
+  if (el.dataset.sim !== undefined) { Auto.change(el, "input"); return; }
   if (el.dataset.v !== undefined) { const t = seqTests().find(x => x.id === r.cur), f = t.rec.find(x => x.k === el.dataset.v); tr(r.cur).v[f.k] = el.value; save();
     const box = el.closest(".rf"), st = check(f, el.value), lt = limText(f); box.className = "rf " + st; const lim = box.querySelector(".lim"); if (lim) lim.textContent = (st === "out" ? "Outside limit, " : st === "ok" ? "Within limit, " : "Limit: ") + lt; renderSide(); }
   else if (el.id === "note") { tr(r.cur).note = el.value; save(); }

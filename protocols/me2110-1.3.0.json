@@ -3,15 +3,19 @@
   "title": "v1.3.0",
   "library": "1.3.0",
   "date": "2026-12-10",
-  "intro": "First hardware run of the me2110 v1.3.0 draft: timer-sampled switches, range sensor reads that do not wait, the competitionMode() repeat fix and SD card logging. Every v1.2.0 behavior is rechecked. About 4.5 hours with the bench wired, split into two sessions.",
+  "intro": "First hardware run of the me2110 v1.3.0 draft: the competitionMode() repeat fix and SD card logging, timer-sampled switches and range sensor reads that do not wait (library main branch, ME2110_FAST_INPUTS). Every v1.2.0 behavior is rechecked. Most tests in Parts B to E run automated: upload ME2110_Bench.ino, connect the Teensy on the Run page, and the runner prompts each action and checks what the firmware reports. About 4 hours with the bench wired, split into two sessions.",
   "files": [
     [
       "me2110-1.3.0-draft.zip",
       "The library, built from the sd-logging branch"
     ],
     [
+      "firmware/ME2110_Bench/ME2110_Bench.ino",
+      "Bench firmware for the automated tests. The runner switches its modes over USB."
+    ],
+    [
       "me2110_BenchTest.ino",
-      "Every library function from the Serial Monitor, one letter per test"
+      "Every library function from the Serial Monitor, for running Part B by hand"
     ],
     [
       "me2110_Telemetry.ino",
@@ -19,11 +23,11 @@
     ],
     [
       "Inputs_Bench.ino",
-      "Part C. Prints passes/s, presses on switch 4, ultrasonic and LIDAR once per second"
+      "File > Examples > me2110. Part C by hand, from the Serial Monitor"
     ],
     [
       "SD_Pulse_Count.ino",
-      "Part D, test D.4"
+      "File > Examples > me2110. D.4 pulse count by hand"
     ],
     [
       "sketches/Pulse_Generator/Pulse_Generator.ino",
@@ -144,13 +148,13 @@
           "steps": [
             "Verify me2110_BenchTest.ino.",
             "Verify me2110_Telemetry.ino.",
-            "Verify Inputs_Bench.ino.",
-            "Verify SD_Pulse_Count.ino.",
+            "Verify Inputs_Bench.ino and SD_Pulse_Count.ino (File > Examples > me2110).",
+            "Verify firmware/ME2110_Bench/ME2110_Bench.ino.",
             "Generate Full robot (four machines) with Telemetry checked in the State Builder and verify it.",
             "Generate one Timeline example from the State Builder draft and verify it."
           ],
           "pass": [
-            "All six compile with no errors",
+            "All sketches compile with no errors",
             "No warnings point into the library"
           ],
           "rec": [
@@ -236,10 +240,10 @@
           "id": "C.11",
           "title": "Build and start",
           "min": 5,
-          "why": "Baseline loop rate for the rest of Part C.",
+          "why": "Baseline loop rate for the rest of Part C, with both range sensors read on every pass.",
           "steps": [
-            "Upload Inputs_Bench.ino as written, both sensors plugged in, a switch on input 4.",
-            "Watch the Serial Monitor for 10 s."
+            "Upload ME2110_Bench.ino with both sensors plugged in and a switch on input 4. Connect the Teensy.",
+            "Run automated steps: the runner sets the 15 ms filter, reads both sensors on every pass for 5 s and records passes/s."
           ],
           "pass": [
             "A line prints every second",
@@ -253,18 +257,21 @@
               "u": "/s",
               "min": 10000
             }
-          ]
+          ],
+          "auto": {
+            "r": "rate"
+          }
         },
         {
           "id": "C.12",
           "title": "Short presses with a slow loop",
           "min": 15,
-          "why": "The test for the 10 ms closure question. With loop() reading about 10 times per second, a held closure must still be counted.",
+          "why": "The test for the 10 ms closure question. With the filter on, the 1 kHz tick samples the switches, so a closure between two reads is still counted once while loop() keeps reading.",
           "steps": [
-            "Set SLOW_LOOP_MS = 100 and upload.",
-            "Tap switch 4 exactly 20 times, as briefly as possible, about one per second. Record presses.",
-            "Set ME2110_FAST_INPUTS 0, upload, repeat the 20 taps. Record. Set it back to 1.",
-            "Optional: wire the pulse generator (guide above), run once with the default build, record the count."
+            "Run automated steps. The runner sets the 15 ms filter and adds a 100 ms delay to every pass, so loop() reads switch 4 about 10 times per second.",
+            "Tap switch 4 exactly 20 times, as briefly as possible, about one per second.",
+            "For the v1.2.0 comparison: set ME2110_FAST_INPUTS 0, upload, run again. The runner sees the build and records into the v1.2.0 field. Set it back to 1.",
+            "Optional: pulse generator on input 4 with the default build."
           ],
           "pass": [
             "Default build counts 20",
@@ -291,7 +298,35 @@
           ],
           "guides": [
             "pulsegen"
-          ]
+          ],
+          "auto": {
+            "r": "count",
+            "phases": [
+              {
+                "say": "Tap switch 4 exactly 20 times, as briefly as possible, about one tap per second. Then press Done. The loop reads it every 100 ms with the 15 ms filter on.",
+                "slow": 100,
+                "k": "d",
+                "k0": "o",
+                "pass": 0,
+                "eq": 20,
+                "label": "Taps counted with a 100 ms loop",
+                "deb": 15
+              },
+              {
+                "say": "Optional: wire the pulse generator (guide above) and reset it. Counting its 200 closures.",
+                "slow": 100,
+                "k": "p",
+                "target": 200,
+                "auto": true,
+                "optional": true,
+                "pass": 1,
+                "eq": 200,
+                "label": "Pulses counted with a 100 ms loop",
+                "deb": 15,
+                "fast": "1"
+              }
+            ]
+          }
         },
         {
           "id": "C.13",
@@ -299,8 +334,8 @@
           "min": 5,
           "why": "Raw reads must stay raw so students still meet bounce.",
           "steps": [
-            "SLOW_LOOP_MS = 0, DEBOUNCE_MS = 0. Upload. Press and release switch 4 slowly 20 times. Record.",
-            "DEBOUNCE_MS = 5. Upload. Repeat."
+            "Run automated steps. First round: no filter. Press and release switch 4 slowly 20 times.",
+            "Second round: the runner sets a 5 ms filter. Repeat."
           ],
           "pass": [
             "Raw count is above 20 on a switch that bounces",
@@ -318,7 +353,27 @@
               "u": "/ 20",
               "eq": 20
             }
-          ]
+          ],
+          "auto": {
+            "r": "count",
+            "phases": [
+              {
+                "say": "Press and release switch 4 slowly 20 times, then press Done. No filter.",
+                "k": "raw",
+                "pass": 0,
+                "gt": 20,
+                "label": "Raw count"
+              },
+              {
+                "say": "Again: press and release switch 4 slowly 20 times, then press Done. 5 ms filter.",
+                "deb": 5,
+                "k": "f",
+                "pass": 1,
+                "eq": 20,
+                "label": "Filtered count"
+              }
+            ]
+          }
         },
         {
           "id": "C.14",
@@ -326,7 +381,7 @@
           "min": 4,
           "why": "A tap between reads is not reported later. This keeps a bump during setup from turning into a press once the match starts.",
           "steps": [
-            "Keep DEBOUNCE_MS = 5. Set SLOW_LOOP_MS = 500 and upload.",
+            "Run automated steps. The runner sets a 5 ms filter and a 500 ms delay per pass.",
             "Tap switch 4 briefly 10 times."
           ],
           "pass": [
@@ -339,7 +394,21 @@
               "u": "/ 10",
               "max": 5
             }
-          ]
+          ],
+          "auto": {
+            "r": "count",
+            "phases": [
+              {
+                "say": "Tap switch 4 briefly 10 times, then press Done. The loop reads it every 500 ms.",
+                "slow": 500,
+                "deb": 5,
+                "k": "n",
+                "pass": 0,
+                "lt": 6,
+                "label": "Taps reported"
+              }
+            ]
+          }
         },
         {
           "id": "C.15",
@@ -347,10 +416,10 @@
           "min": 12,
           "why": "Reads no longer wait for the echo, and the echo pin now has a pull-down.",
           "steps": [
-            "SLOW_LOOP_MS = 0. Flat target at 10, 50 and 100 cm by tape. Record each.",
-            "Point at open space. Record the reading and passes/s.",
-            "Unplug the sensor connector. Record the reading and passes/s. Plug it back in.",
-            "ME2110_FAST_INPUTS 0, upload, open space again, record passes/s. Set it back to 1."
+            "Run automated steps. Flat target at 10, 50 and 100 cm by tape when prompted.",
+            "Point at open space when prompted: the runner records the reading and passes/s.",
+            "Unplug the sensor connector when prompted, then plug it back in.",
+            "For the v1.2.0 comparison: set ME2110_FAST_INPUTS 0, upload, run again. Open space passes/s goes into the v1.2.0 field. Set it back to 1."
           ],
           "pass": [
             "Within 2 cm of the tape at all three distances",
@@ -401,7 +470,44 @@
               "l": "v1.2.0 passes/s open",
               "u": "/s"
             }
-          ]
+          ],
+          "auto": {
+            "r": "range",
+            "sensor": "US",
+            "points": [
+              {
+                "d": 10,
+                "k": "a",
+                "pass": 0,
+                "follow": 1
+              },
+              {
+                "d": 50,
+                "k": "b",
+                "pass": 0,
+                "follow": 1
+              },
+              {
+                "d": 100,
+                "k": "c",
+                "pass": 0,
+                "follow": 1
+              }
+            ],
+            "open": {
+              "k": "o",
+              "pass": 2,
+              "same": 2
+            },
+            "ps": "ps",
+            "ps0": "old",
+            "unplug": {
+              "k": "un",
+              "pass": 3,
+              "recoverPass": 3,
+              "within": 5
+            }
+          }
         },
         {
           "id": "C.16",
@@ -415,10 +521,10 @@
             }
           ],
           "steps": [
-            "Target at 100, 300 and 600 mm. Record each.",
-            "Point at open space. Record the reading (8190 expected) and passes/s.",
-            "Unplug the sensor. Record the reading and the lowest passes/s. Wait 5 s, plug back in, time the recovery.",
-            "Power up with the LIDAR unplugged, then plug it in. Time the recovery."
+            "Run automated steps. Target at 100, 300 and 600 mm when prompted.",
+            "Point at open space when prompted.",
+            "Unplug the sensor when prompted, then plug it back in and press Plugged in at the same moment.",
+            "Cold start: the runner restarts the Teensy with the sensor unplugged. Plug it in and press Plugged in."
           ],
           "pass": [
             "Within 10% of the tape",
@@ -470,7 +576,44 @@
               "u": "s",
               "max": 2
             }
-          ]
+          ],
+          "auto": {
+            "r": "range",
+            "sensor": "LIDAR",
+            "points": [
+              {
+                "d": 100,
+                "k": "a",
+                "pass": 0,
+                "follow": 1
+              },
+              {
+                "d": 300,
+                "k": "b",
+                "pass": 0,
+                "follow": 1
+              },
+              {
+                "d": 600,
+                "k": "c",
+                "pass": 0,
+                "follow": 1
+              }
+            ],
+            "open": {
+              "k": "o",
+              "same": 2
+            },
+            "unplug": {
+              "low": "lo",
+              "recover": "rec",
+              "recoverPass": 3
+            },
+            "cold": {
+              "k": "rec2",
+              "pass": 3
+            }
+          }
         },
         {
           "id": "C.17",
@@ -478,15 +621,21 @@
           "min": 8,
           "why": "Switch sampling and the competition gate now share one timer. Also checks the competitionMode() repeat fix (robustness item 2).",
           "steps": [
-            "Upload me2110_Telemetry.ino (debounceInputs(10) and competitionMode(true)).",
-            "Close the track: motor runs. Open it: motor stops at once. Five times.",
-            "Hold the bumper switch, then close the track.",
-            "Add robot.competitionMode(true); as the first line of loop(), upload, repeat the five closures."
+            "Run automated steps. The runner turns on debounceInputs(10) and competitionMode(true) and runs Motor 1 and DO1.",
+            "Close and open the track five times as prompted. The runner checks the output pins each time.",
+            "Hold switch 4, then close the track.",
+            "The runner then calls competitionMode(true) on every pass. Five more closures."
           ],
           "pass": [
             "Outputs follow the track every time",
             "With competitionMode(true) in loop() the motor still runs, same as without it"
-          ]
+          ],
+          "auto": {
+            "r": "gate",
+            "c17": true,
+            "closures": 5,
+            "deb": 10
+          }
         }
       ]
     },
@@ -520,7 +669,10 @@
               "k": "pmax",
               "l": "Pot max"
             }
-          ]
+          ],
+          "auto": {
+            "r": "inputs"
+          }
         },
         {
           "id": "B.2",
@@ -533,7 +685,10 @@
           "pass": [
             "Each step matches its line",
             "D23 and D22 solid in forward, blinking about 5 times per second in reverse"
-          ]
+          ],
+          "auto": {
+            "r": "outputs"
+          }
         },
         {
           "id": "B.3",
@@ -545,7 +700,10 @@
           ],
           "pass": [
             "All 8 behave as printed: out-of-range pin or motor does nothing, dir 0 stops, speed 300 matches 255"
-          ]
+          ],
+          "auto": {
+            "r": "args"
+          }
         },
         {
           "id": "B.4",
@@ -567,14 +725,17 @@
             "Outputs follow the track with no command sent",
             "A fast flick gives at most a short pause, never stuck off",
             "Gate restores the last command, including off"
-          ]
+          ],
+          "auto": {
+            "r": "gate"
+          }
         },
         {
           "id": "B.5",
           "title": "Gate fallback (f)",
           "min": 5,
           "why": "v1.1.0 test 2.6. All four IntervalTimers taken, so the gate falls back to updating inside output calls.",
-          "changed": "Switch sampling also needs that timer in v1.3.0. Record anything different from v1.1.0, including switch reads while the timers are taken.",
+          "changed": "Switch sampling also needs the tick in v1.3.0. With every timer taken, the gate falls back to output calls and the 15 ms switch filter to readButton(). The runner checks both and records anything different from v1.1.0.",
           "steps": [
             "Send f: monitor prints IntervalTimers taken by this sketch: 4.",
             "Close the track: outputs stay off.",
@@ -593,7 +754,10 @@
               "l": "Differences seen",
               "text": true
             }
-          ]
+          ],
+          "auto": {
+            "r": "fallback"
+          }
         },
         {
           "id": "B.6",
@@ -616,7 +780,21 @@
               "k": "raw",
               "l": "Raw edges"
             }
-          ]
+          ],
+          "auto": {
+            "r": "count",
+            "phases": [
+              {
+                "say": "Press switch 4 exactly 10 times at a normal pace, then press Done.",
+                "deb": 10,
+                "k": "n",
+                "raw": "raw",
+                "pass": 0,
+                "eq": 10,
+                "label": "Presses counted"
+              }
+            ]
+          }
         },
         {
           "id": "B.7",
@@ -630,7 +808,10 @@
           ],
           "pass": [
             "No stale value on any read"
-          ]
+          ],
+          "auto": {
+            "r": "resync"
+          }
         },
         {
           "id": "B.8",
@@ -653,7 +834,10 @@
               "k": "cpr",
               "l": "Counts per revolution"
             }
-          ]
+          ],
+          "auto": {
+            "r": "encoder"
+          }
         },
         {
           "id": "B.9",
@@ -701,7 +885,33 @@
               "l": "Loop rate, no target",
               "u": "/s"
             }
-          ]
+          ],
+          "auto": {
+            "r": "range",
+            "sensor": "US",
+            "points": [
+              {
+                "d": 10,
+                "k": "a",
+                "pass": 0
+              },
+              {
+                "d": 30,
+                "k": "b",
+                "pass": 0
+              },
+              {
+                "d": 100,
+                "k": "c",
+                "pass": 0
+              }
+            ],
+            "open": {
+              "pass": 1
+            },
+            "rt": "rt",
+            "lr": "lr"
+          }
         },
         {
           "id": "B.10",
@@ -754,7 +964,43 @@
               "l": "Unplugged",
               "eq": -1
             }
-          ]
+          ],
+          "auto": {
+            "r": "range",
+            "sensor": "LIDAR",
+            "points": [
+              {
+                "d": 100,
+                "k": "a",
+                "pass": 0
+              },
+              {
+                "d": 500,
+                "k": "b",
+                "pass": 0
+              },
+              {
+                "d": 900,
+                "k": "c",
+                "pass": 0
+              },
+              {
+                "d": 1200,
+                "k": "d",
+                "pass": 1,
+                "far": true
+              }
+            ],
+            "open": {
+              "k": "o",
+              "pass": 1
+            },
+            "unplug": {
+              "k": "un",
+              "pass": 2,
+              "restart": true
+            }
+          }
         },
         {
           "id": "B.11",
@@ -801,7 +1047,19 @@
               "l": "Dropped",
               "eq": 0
             }
-          ]
+          ],
+          "auto": {
+            "r": "telemon",
+            "note": "Optional: measures frame rate, dropped frames and call spacing with me2110_Telemetry.ino before the sandbox checks. Disconnect here before connecting the sandbox.",
+            "phases": [
+              {
+                "say": "me2110_Telemetry.ino is running with the track closed. Press Measure.",
+                "a": "cs"
+              }
+            ],
+            "fps": "fps",
+            "drop": "drop"
+          }
         },
         {
           "id": "B.12",
@@ -849,7 +1107,23 @@
               "l": "Calls apart, out of range",
               "u": "ms"
             }
-          ]
+          ],
+          "auto": {
+            "r": "telemon",
+            "note": "Optional: measures frame rate, dropped frames and call spacing with the four-machine sketch, before the walk-through in the sandbox.",
+            "phases": [
+              {
+                "say": "Bring the target within 25 cm of the ultrasonic. Press Measure.",
+                "a": "in"
+              },
+              {
+                "say": "Move the target out of the ultrasonic's range. Press Measure.",
+                "a": "out"
+              }
+            ],
+            "fps": "fps",
+            "drop": "drop"
+          }
         }
       ]
     },
@@ -877,7 +1151,13 @@
               "l": "Probe time N",
               "u": "ms"
             }
-          ]
+          ],
+          "auto": {
+            "r": "sdboot",
+            "prompt": "Take any card out of the Teensy's slot.",
+            "expect": "none",
+            "k": "n"
+          }
         },
         {
           "id": "D.7",
@@ -890,7 +1170,12 @@
           "pass": [
             "me2110: SD card is formatted exFAT, not logging appears",
             "Robot runs normally"
-          ]
+          ],
+          "auto": {
+            "r": "sdboot",
+            "prompt": "Put Card C (exFAT) in the Teensy's slot.",
+            "expect": "exfat"
+          }
         },
         {
           "id": "D.3",
@@ -940,7 +1225,30 @@
               "u": "ms",
               "max": 2
             }
-          ]
+          ],
+          "sdfile": {
+            "files": [
+              {
+                "button": "Read RUN file",
+                "label": "Card A",
+                "map": {
+                  "mount_ms": "m",
+                  "erase_ms": "e",
+                  "wmax_us": "w",
+                  "over": "o",
+                  "gapmax": "g"
+                },
+                "pass": [
+                  {
+                    "i": 0,
+                    "f": "closures",
+                    "eq": 2,
+                    "label": "Track closures in the file"
+                  }
+                ]
+              }
+            ]
+          }
         },
         {
           "id": "D.8",
@@ -968,10 +1276,9 @@
             }
           ],
           "steps": [
-            "Card A in, run me2110_Telemetry for 2 minutes, track closed, motor running.",
-            "Open the file in a text editor. Find the largest gapmax across every #sd line, not only the Hardware tab summary.",
-            "Wire the pulse generator (guide above). Load SD_Pulse_Count.ino on the robot, close the track, run once with Card A.",
-            "Run again with no card, reading the Serial Monitor."
+            "Run automated steps with the pulse generator wired (guide above). The runner restarts with Card A in, counts 200 closures, then restarts with no card and counts again.",
+            "Read RUN file: pick the Card A file from that run. The runner finds the largest gapmax across every #sd line.",
+            "Optional by hand: run me2110_Telemetry for 2 minutes with Card A, track closed, motor running, and read that file too."
           ],
           "pass": [
             "gapmax 2 ms or less on every line",
@@ -999,7 +1306,51 @@
           ],
           "guides": [
             "pulsegen"
-          ]
+          ],
+          "auto": {
+            "r": "count",
+            "phases": [
+              {
+                "card": "Card A",
+                "say": "Wire the pulse generator (guide above) and reset it. Counting its 200 closures with Card A logging.",
+                "k": "pc",
+                "target": 200,
+                "auto": true,
+                "pass": 1,
+                "eq": 200,
+                "label": "Pulses with Card A"
+              },
+              {
+                "card": "none",
+                "say": "Reset the pulse generator again. Counting its 200 closures with no card.",
+                "k": "pn",
+                "target": 200,
+                "auto": true,
+                "pass": 1,
+                "eq": 200,
+                "label": "Pulses with no card"
+              }
+            ]
+          },
+          "sdfile": {
+            "files": [
+              {
+                "button": "Read RUN file",
+                "label": "Card A",
+                "map": {
+                  "gapmax": "g"
+                },
+                "pass": [
+                  {
+                    "i": 0,
+                    "f": "gapmax",
+                    "max": 2,
+                    "label": "Largest gapmax"
+                  }
+                ]
+              }
+            ]
+          }
         },
         {
           "id": "D.5",
@@ -1075,7 +1426,32 @@
               "u": "KB/s",
               "max": 3
             }
-          ]
+          ],
+          "sdfile": {
+            "files": [
+              {
+                "button": "Read Card A file",
+                "label": "Card A",
+                "map": {
+                  "wmax_us": "aw",
+                  "busy": "ab",
+                  "hi": "ah",
+                  "over": "ao",
+                  "growth": "kbs"
+                }
+              },
+              {
+                "button": "Read Card B file",
+                "label": "Card B",
+                "map": {
+                  "wmax_us": "bw",
+                  "busy": "bb",
+                  "hi": "bh",
+                  "over": "bo"
+                }
+              }
+            ]
+          }
         },
         {
           "id": "D.10",
@@ -1111,7 +1487,10 @@
               "u": "ms",
               "max": 20
             }
-          ]
+          ],
+          "auto": {
+            "r": "cardpull"
+          }
         },
         {
           "id": "D.6",
@@ -1145,7 +1524,25 @@
               "l": "Trimmed size N",
               "u": "bytes"
             }
-          ]
+          ],
+          "sdfile": {
+            "files": [
+              {
+                "button": "Read the later RUN file",
+                "label": "Later file",
+                "map": {
+                  "trimmed": "n"
+                },
+                "pass": [
+                  {
+                    "i": 0,
+                    "f": "trimmedSize",
+                    "label": "trimmed= line"
+                  }
+                ]
+              }
+            ]
+          }
         },
         {
           "id": "D.9",
@@ -1167,7 +1564,10 @@
               "l": "Time to full",
               "u": "s"
             }
-          ]
+          ],
+          "auto": {
+            "r": "sdfull"
+          }
         }
       ]
     },
@@ -1199,7 +1599,10 @@
               "l": "Brown-out behavior (item 12)",
               "text": true
             }
-          ]
+          ],
+          "auto": {
+            "r": "timeline"
+          }
         }
       ]
     },
@@ -1243,7 +1646,25 @@
               "l": "Trimmed size N",
               "u": "bytes"
             }
-          ]
+          ],
+          "sdfile": {
+            "files": [
+              {
+                "button": "Read the later RUN file",
+                "label": "Later file",
+                "map": {
+                  "trimmed": "n"
+                },
+                "pass": [
+                  {
+                    "i": 0,
+                    "f": "trimmedSize",
+                    "label": "trimmed= line"
+                  }
+                ]
+              }
+            ]
+          }
         }
       ]
     }
@@ -1257,6 +1678,24 @@
     "Tag v1.3.0"
   ],
   "guides": [
+    {
+      "id": "firmware",
+      "title": "Bench firmware and the USB link",
+      "intro": "Automated tests run against ME2110_Bench.ino on the robot's Teensy. The runner prompts each action, reads what the firmware reports, fills in the record fields and ticks the pass lines it can check. Results stay the tester's call: review, then mark Pass, Fail or Skip.",
+      "steps": [
+        "Install the library under test, then open firmware/ME2110_Bench/ME2110_Bench.ino from this repo and upload it to the robot's Teensy.",
+        "Close the Arduino Serial Monitor. Only one program can hold the port.",
+        "Open this page from the GitHub Pages site in Chrome or Edge. Web Serial does not work in other browsers or inside the copy published in Claude.",
+        "Press Connect Teensy on the Run page and pick the Teensy. The bar turns green and shows the library version, the fast inputs setting and the build time.",
+        "Open an automated test and press Run automated steps. Follow the prompts. Stop ends the run and turns every output off."
+      ],
+      "notes": [
+        "The firmware makes no library call until the runner starts it, so the SD card check at power-up always shows in the log. Some tests restart the Teensy for a clean start: the link reconnects by itself.",
+        "The fast inputs setting in the bar tells which library build is running. none means the library has no ME2110_FAST_INPUTS option.",
+        "Simulated Teensy, in the link bar, runs every automated test against a stand-in with a Simulated bench panel. Use it to rehearse a protocol before a bench session. Its results are not hardware results.",
+        "Tests that need the Logic Sandbox (B.11, D.3 views, D.8) still need the port: press Disconnect here first."
+      ]
+    },
     {
       "id": "pulsegen",
       "title": "Pulse generator wiring",

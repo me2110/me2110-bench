@@ -1,6 +1,6 @@
 {
   "name": "me2110-bench",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Bench test runner for me2110 firmware releases",
   "license": "MIT",
   "private": true,
