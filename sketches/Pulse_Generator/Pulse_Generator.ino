@@ -1,5 +1,6 @@
 // Pulse_Generator.ino
-// Bench helper for me2110 firmware tests. Runs on a SECOND Teensy, not the robot.
+// Bench helper for me2110 firmware tests. Runs on a second board, not the robot:
+// another Teensy, or any Arduino (Uno, Nano, Mega).
 // Imitates a switch to ground: 200 closures of 10 ms, 500 ms apart.
 //
 // The robot's switch inputs use INPUT_PULLUP and read a press when the pin is
@@ -8,10 +9,16 @@
 // It never drives the line HIGH, so the two boards never fight.
 //
 // Wiring (robot driver board):
-//   Generator pin 2  -> connector #8, SCK pin (input 4, Teensy D27)
-//   Generator GND    -> robot GND (connector #8 has no ground pin; use the GND
-//                       pin on connector #7 Encoder or #11 Analog)
-//   Use a 3.3 V board. Teensy 4.1 pins are not 5 V tolerant.
+//   Generator PULSE_PIN -> connector #8, SCK pin (input 4, Teensy D27)
+//   Generator GND       -> robot GND (connector #8 has no ground pin; use the
+//                          GND pin on connector #7 Encoder or #11 Analog)
+//
+// A 5 V Arduino is safe here only because this sketch never drives the pin
+// HIGH. Do not change openSwitch() to write HIGH.
+//
+// Generator Teensy seated in a driver board: pin 2 is the A pin on that
+// board's connector #7 Encoder, with GND beside it. Any other reachable pin
+// works too: change PULSE_PIN. Avoid pin 13 on an Uno (bootloader blinks it).
 //
 // Starts 5 s after power-up, which leaves time to close the track.
 // LED on while pulsing, fast blink when done. Press the program button to rerun.
@@ -27,18 +34,18 @@ void closeSwitch() { digitalWrite(PULSE_PIN, LOW); pinMode(PULSE_PIN, OUTPUT); }
 void setup() {
   openSwitch();
   pinMode(LED_BUILTIN, OUTPUT);
-  Serial.begin(115200);
+  Serial.begin(9600);
 
   delay(5000);
   digitalWrite(LED_BUILTIN, HIGH);
 
   for (int i = 1; i <= PULSE_COUNT; i++) {
-    elapsedMillis t;
+    unsigned long t0 = millis();
     closeSwitch();
     delayMicroseconds(PULSE_MS * 1000);
     openSwitch();
     Serial.println(i);
-    while (t < (unsigned long)PERIOD_MS) { }
+    while (millis() - t0 < (unsigned long)PERIOD_MS) { }
   }
 
   digitalWrite(LED_BUILTIN, LOW);

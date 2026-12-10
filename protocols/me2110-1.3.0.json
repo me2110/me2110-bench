@@ -27,7 +27,7 @@
     ],
     [
       "sketches/Pulse_Generator/Pulse_Generator.ino",
-      "Second Teensy: 200 switch closures of 10 ms, 500 ms apart, on pin 2, starting 5 s after power-up"
+      "Second board (Teensy or any Arduino): 200 switch closures of 10 ms, 500 ms apart, starting 5 s after power-up"
     ],
     [
       "logic-sandbox-draft.html",
@@ -81,7 +81,7 @@
     "USB cable and the 12 V DC supply used at competition",
     "Card A: name-brand FAT32 microSD, 16 or 32 GB. Card B: the cheapest card available, FAT32. Card C: 64 GB or larger, left as exFAT.",
     "A fourth FAT32 card, freshly formatted, for the power-cut test",
-    "Second Teensy as pulse generator. Pin 2 to connector #8 SCK (input 4, D27). GND to the GND pin on connector #7 or #11, since #8 has no ground pin. 3.3 V board only: Teensy 4.1 pins are not 5 V tolerant."
+    "Pulse generator on a second board. Its pin 2 to connector #8 SCK (input 4, D27), its GND to the GND pin on connector #7 or #11 (#8 has no ground pin). A Teensy seated in a driver board has pin 2 on that board's #7 Encoder A pin. Any Arduino with header sockets also works, 5 V included, because the sketch only pulls the line LOW."
   ],
   "sessions": [
     {
