@@ -81,7 +81,7 @@
     "USB cable and the 12 V DC supply used at competition",
     "Card A: name-brand FAT32 microSD, 16 or 32 GB. Card B: the cheapest card available, FAT32. Card C: 64 GB or larger, left as exFAT.",
     "A fourth FAT32 card, freshly formatted, for the power-cut test",
-    "Pulse generator on a second board. Its pin 2 to connector #8 SCK (input 4, D27), its GND to the GND pin on connector #7 or #11 (#8 has no ground pin). A Teensy seated in a driver board has pin 2 on that board's #7 Encoder A pin. Any Arduino with header sockets also works, 5 V included, because the sketch only pulls the line LOW."
+    "Second Teensy and a spare driver board for the pulse generator, plus two jumper wires. See Pulse generator wiring below."
   ],
   "sessions": [
     {
@@ -264,7 +264,7 @@
             "Set SLOW_LOOP_MS = 100 and upload.",
             "Tap switch 4 exactly 20 times, as briefly as possible, about one per second. Record presses.",
             "Set ME2110_FAST_INPUTS 0, upload, repeat the 20 taps. Record. Set it back to 1.",
-            "Optional: pulse generator on input 4 with the default build. Record the count."
+            "Optional: wire the pulse generator (guide above), run once with the default build, record the count."
           ],
           "pass": [
             "Default build counts 20",
@@ -288,6 +288,9 @@
               "u": "/ 200",
               "eq": 200
             }
+          ],
+          "guides": [
+            "pulsegen"
           ]
         },
         {
@@ -967,7 +970,7 @@
           "steps": [
             "Card A in, run me2110_Telemetry for 2 minutes, track closed, motor running.",
             "Open the file in a text editor. Find the largest gapmax across every #sd line, not only the Hardware tab summary.",
-            "Load SD_Pulse_Count.ino. Pulse generator on input 4, track closed. Run once with Card A.",
+            "Wire the pulse generator (guide above). Load SD_Pulse_Count.ino on the robot, close the track, run once with Card A.",
             "Run again with no card, reading the Serial Monitor."
           ],
           "pass": [
@@ -993,6 +996,9 @@
               "u": "/ 200",
               "eq": 200
             }
+          ],
+          "guides": [
+            "pulsegen"
           ]
         },
         {
@@ -1249,5 +1255,44 @@
     "Update the telemetry example comment and the README for SD logging and the new range sensor behavior",
     "Send recorded memory use, call spacing, loop rates and card readings to the sandbox model and Learn pages",
     "Tag v1.3.0"
+  ],
+  "guides": [
+    {
+      "id": "pulsegen",
+      "title": "Pulse generator wiring",
+      "diagram": "pulsegen",
+      "intro": "A second Teensy imitates a switch to ground: 200 closures of 10 ms, 500 ms apart, on robot input 4. Two jumper wires, no soldering.",
+      "caption": "Match pin names on the board silkscreen, not positions in the drawing.",
+      "tableHead": [
+        "Generator driver board",
+        "Robot driver board"
+      ],
+      "table": [
+        [
+          "#7 Encoder, A pin (Teensy pin 2)",
+          "#8 SPI, SCK pin (input 4, D27)"
+        ],
+        [
+          "#7 Encoder, GND pin",
+          "#11 Analog, GND pin (or #7 Encoder GND)"
+        ]
+      ],
+      "steps": [
+        "Seat the second Teensy in a spare driver board. Leave nothing else plugged into its #7 connector.",
+        "Turn its #5 switch off and connect USB. Upload sketches/Pulse_Generator/Pulse_Generator.ino.",
+        "On the robot, unplug the switch on input 4 or leave it unpressed for the whole run.",
+        "Jumper the generator #7 A pin to the robot #8 SCK pin.",
+        "Jumper the generator #7 GND pin to the robot #11 GND pin.",
+        "Upload the robot sketch for the test: Inputs_Bench.ino for C.12, SD_Pulse_Count.ino for D.4.",
+        "Press the program button on the generator Teensy, then close the robot track within 5 s.",
+        "The generator LED stays on for the 100 s run and blinks fast when done. The robot count should read 200."
+      ],
+      "notes": [
+        "The generator never drives the line HIGH. Between pulses its pin floats and the robot pull-up holds input 4 at 3.3 V. Each pulse pulls it to ground, exactly like a switch.",
+        "No board on hand? Any Arduino with header sockets works with a jumper into its pin 2, 5 V boards included, because the line is only ever pulled LOW. Avoid pin 13 on an Uno.",
+        "A count of 0 usually means a missing ground wire. A count stuck high or running away means something else on the generator #7 connector is driving the line.",
+        "Count short of 200 with the ground solid: record the number. That is the result the test is looking for."
+      ]
+    }
   ]
 }

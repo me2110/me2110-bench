@@ -5,6 +5,7 @@ const dir = path.join(__dirname, '..', 'protocols');
 let fails = 0;
 const bad = (f, m) => { fails++; console.log('FAIL', f + ':', m); };
 const ids = new Set();
+const template = fs.readFileSync(path.join(__dirname, '..', 'src/template.html'), 'utf8');
 for (const f of fs.readdirSync(dir).filter(x => x.endsWith('.json'))) {
   let p;
   try { p = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')); } catch (e) { bad(f, 'not valid JSON'); continue; }
@@ -33,6 +34,13 @@ for (const f of fs.readdirSync(dir).filter(x => x.endsWith('.json'))) {
       for (const m of t.timers || []) if (!m.l || !(m.s > 0)) bad(f, t.id + ' timer needs l and s');
     }
   }
+  const gids = new Set();
+  for (const g of p.guides || []) {
+    if (!g.id || !g.title) bad(f, 'guide missing id or title');
+    if (gids.has(g.id)) bad(f, 'duplicate guide ' + g.id); gids.add(g.id);
+    if (g.diagram && !new RegExp('\\n' + g.diagram + ': \\{').test(template)) bad(f, 'guide ' + g.id + ' names unknown diagram ' + g.diagram);
+  }
+  for (const pt of p.parts) for (const t of pt.tests || []) for (const g of t.guides || []) if (!gids.has(g)) bad(f, t.id + ' names missing guide ' + g);
   for (const s of p.sessions || []) for (const id of s.parts || []) if (!partIds.has(id)) bad(f, 'session ' + s.name + ' names missing part ' + id);
   const listed = new Set((p.sessions || []).flatMap(s => s.parts));
   if ((p.sessions || []).length) for (const id of partIds) if (!listed.has(id)) bad(f, 'part ' + id + ' is in no session');
