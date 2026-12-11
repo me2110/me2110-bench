@@ -59,7 +59,7 @@
       "Logic Sandbox",
       "Live telemetry and Open SD log on Analysis > Hardware. Chrome or Edge.",
       {
-        "url": "https://me2110.github.io/me2110-logic-sandbox/",
+        "url": "https://me2110.martinjacobson.com/me2110-logic-sandbox/",
         "label": "Open"
       }
     ],
@@ -67,7 +67,7 @@
       "State Builder",
       "Timeline examples for E.1 and the four-machine sketch for B.12 and F.1. Copy for Arduino IDE, then upload.",
       {
-        "url": "https://me2110.github.io/me2110-state-builder/",
+        "url": "https://me2110.martinjacobson.com/me2110-state-builder/",
         "label": "Open"
       }
     ]
