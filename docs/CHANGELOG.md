@@ -4,6 +4,7 @@
 
 - Every file the protocol needs is downloadable from the runner. The bench firmware and the pulse generator are embedded in the page (Download and Copy). The library ZIP, the four library examples and the Logic Sandbox and State Builder sites are linked.
 - Setup > Files has a Get column. Tests that need files show a Files box, and every automated test that runs on the bench firmware offers it on its Automated steps card.
+- In the copy published in Claude, a sketch saves as a zip of its own sketch folder through the page's downloads permission (that copy cannot save .ino files). GitHub Pages saves the plain .ino.
 - Library, Logic Sandbox and State Builder now point at their main branches, which carry the v1.3.0 work. The draft file names are gone from the steps.
 
 ## 0.4.1, December 11, 2026

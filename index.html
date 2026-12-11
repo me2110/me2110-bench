@@ -291,11 +291,33 @@ function fileGet(f) {
 function fileRows(names) { const p = proto(); return (names || []).map(n => (p.files || []).find(f => f[0] === n)).filter(Boolean); }
 function filesCard(t) {
   const rows = fileRows(t.files); if (!rows.length) return "";
-  return `<div class="card files"><h3>Files for this test</h3>${rows.map(f => `<div class="frow"><span class="fname"><code>${esc(f[0])}</code></span><span class="fget">${fileGet(f)}</span></div>`).join("")}<p class="msg" id="filemsg2" role="status"></p><p class="hint" style="margin-bottom:0">${FRAMED ? "Downloads may be blocked inside this preview: use Copy, or the GitHub Pages site." : "A downloaded sketch opens in the Arduino IDE, which offers to put it in a folder of its own name. Accept."}</p></div>`;
+  return `<div class="card files"><h3>Files for this test</h3>${rows.map(f => `<div class="frow"><span class="fname"><code>${esc(f[0])}</code></span><span class="fget">${fileGet(f)}</span></div>`).join("")}<p class="msg" id="filemsg2" role="status"></p><p class="hint" style="margin-bottom:0">${FRAMED ? "In this copy a sketch saves as a zip of its sketch folder. Copy also works." : "A downloaded sketch opens in the Arduino IDE, which offers to put it in a folder of its own name. Accept."}</p></div>`;
 }
-function downloadEmbed(path, msgEl) {
+// In the copy published in Claude, files save through the downloads capability, which takes .zip
+// but not .ino: a sketch goes out as a zip of its own sketch folder, as the Arduino IDE wants it.
+// On GitHub Pages the browser saves the plain .ino.
+let dlNs = null;
+try { if (window.claude && window.claude.use) window.claude.use("downloads").then(n => { dlNs = n; }, () => {}); } catch (e) {}
+const CRC = (() => { const t = []; for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return b => { let c = 0xFFFFFFFF; for (const x of b) c = t[(c ^ x) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }; })();
+function zipOne(name, text) {   // one stored (uncompressed) file in a zip
+  const enc = new TextEncoder(), nm = enc.encode(name), data = enc.encode(text), crc = CRC(data);
+  const h = (sig, extra) => { const a = new DataView(new ArrayBuffer(extra)); a.setUint32(0, sig, true); return a; };
+  const loc = h(0x04034b50, 30); loc.setUint16(4, 20, true); loc.setUint32(14, crc, true); loc.setUint32(18, data.length, true); loc.setUint32(22, data.length, true); loc.setUint16(26, nm.length, true);
+  const cen = h(0x02014b50, 46); cen.setUint16(4, 20, true); cen.setUint16(6, 20, true); cen.setUint32(16, crc, true); cen.setUint32(20, data.length, true); cen.setUint32(24, data.length, true); cen.setUint16(28, nm.length, true);
+  const off = 30 + nm.length + data.length, csz = 46 + nm.length;
+  const end = h(0x06054b50, 22); end.setUint16(8, 1, true); end.setUint16(10, 1, true); end.setUint32(12, csz, true); end.setUint32(16, off, true);
+  return new Blob([loc, nm, data, cen, nm, end]);
+}
+async function downloadEmbed(path, msgEl) {
   const text = EMBEDS[path]; if (text == null) return;
-  try { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type: "text/plain" })); a.download = path.split("/").pop(); document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); if (msgEl) flash(msgEl, "Downloading " + path.split("/").pop() + "."); }
+  const file = path.split("/").pop(), base = file.replace(/\.ino$/, "");
+  if (dlNs) {
+    const isIno = /\.ino$/.test(file), filename = isIno ? base + ".zip" : file;
+    try { await dlNs.save({ filename, data: isIno ? zipOne(base + "/" + file, text) : text }); if (msgEl) flash(msgEl, isIno ? `Saved ${filename}: unzip it and open the ${base} folder in the Arduino IDE.` : "Saved " + filename + "."); }
+    catch (e) { if (msgEl) flash(msgEl, e && e.code === "declined" ? "Not saved." : "Saving is not available here. Use Copy, or open the runner from GitHub Pages."); }
+    return;
+  }
+  try { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type: "text/plain" })); a.download = file; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); if (msgEl) flash(msgEl, "Downloading " + file + "."); }
   catch (e) { if (msgEl) flash(msgEl, "Download blocked here. Use Copy, or open the runner from GitHub Pages."); }
 }
 const store = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
@@ -608,7 +630,7 @@ function renderSetup() {
   if (!r.info.date) r.info.date = r.started;
   $("#runinfo").innerHTML = fields.map(([k, l]) => `<div class="rf"><label for="i-${k}">${l}</label><div class="in"><input id="i-${k}" data-i="${k}" value="${esc(r.info[k] || "")}" autocomplete="off"></div></div>`).join("");
   $("#files").innerHTML = "<thead><tr><th>File</th><th>Purpose</th><th>Get</th></tr></thead><tbody>" + (p.files || []).map(f => `<tr><td data-l="File"><code>${esc(f[0])}</code></td><td data-l="Purpose">${esc(f[1])}</td><td data-l="Get" class="fget">${fileGet(f)}</td></tr>`).join("") + "</tbody>";
-  $("#fileshint").textContent = FRAMED ? "Downloads may be blocked inside this preview. Copy works here, and every download works from the GitHub Pages site." : "Sketches download as .ino files. The Arduino IDE offers to put a downloaded sketch in a folder of its own name: accept.";
+  $("#fileshint").textContent = FRAMED ? "In this copy a sketch saves as a zip of its sketch folder: unzip it and open the folder in the Arduino IDE. Copy also works." : "Sketches download as .ino files. The Arduino IDE offers to put a downloaded sketch in a folder of its own name: accept.";
   $("#wiring").innerHTML = "<thead><tr><th>Connector</th><th>Connect</th></tr></thead><tbody>" + (p.wiring || []).map(f => `<tr><td data-l="Connector">${esc(f[0])}</td><td data-l="Connect">${esc(f[1])}</td></tr>`).join("") + "</tbody>";
   $("#extras").innerHTML = (p.extras || []).map(x => `<li>${esc(x)}</li>`).join("");
   $("#guides").innerHTML = guidesHtml((p.guides || []).map(g => g.id), false);
