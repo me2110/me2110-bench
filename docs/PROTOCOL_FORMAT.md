@@ -11,7 +11,7 @@ One JSON file per release in `protocols/`. `tests/test_protocols.js` checks ever
 | `library` | yes | Library version under test |
 | `date` | yes | `YYYY-MM-DD`. The newest date opens by default. |
 | `intro` | no | One paragraph on the Setup page |
-| `files` | no | `[["file", "purpose"], ...]` |
+| `files` | no | `[["name", "purpose", source], ...]`. Source: `{ "embed": "repo/path" }` puts the file in the page with Download and Copy buttons; `{ "url": "https://...", "label": "Open" }` is a link; `{ "lib": "examples/X/X.ino" }` links the file in the me2110 library repo. Shown with its buttons in Setup > Files. |
 | `wiring` | no | `[["connector", "connect"], ...]` |
 | `extras` | no | Other bench items, one string each |
 | `sessions` | no | `[{ "name": "Session 1, about 2.5 h", "parts": ["A", "C"] }]`. Sets run order. Every part must be in a session when any are given. |
@@ -43,6 +43,7 @@ One JSON file per release in `protocols/`. `tests/test_protocols.js` checks ever
 | `timers` | no | `[{ "l": "Card run", "s": 120 }]` countdowns under the steps |
 | `rec` | no | Values to record, see below |
 | `guides` | no | Guide ids, for example `["pulsegen"]`. Each opens above the steps. |
+| `files` | no | File names from the protocol's `files`, shown with their download buttons in a Files box above the steps |
 | `auto` | no | Automated steps: `{ "r": "<routine>", ...parameters }`. See below. |
 | `sdfile` | no | RUN file reader: `{ "files": [{ "button", "label", "map", "pass" }] }`. See below. |
 

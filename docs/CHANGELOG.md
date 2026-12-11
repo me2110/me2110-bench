@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.0, December 11, 2026
+
+- Every file the protocol needs is downloadable from the runner. The bench firmware and the pulse generator are embedded in the page (Download and Copy). The library ZIP, the four library examples and the Logic Sandbox and State Builder sites are linked.
+- Setup > Files has a Get column. Tests that need files show a Files box, and every automated test that runs on the bench firmware offers it on its Automated steps card.
+- Library, Logic Sandbox and State Builder now point at their main branches, which carry the v1.3.0 work. The draft file names are gone from the steps.
+
 ## 0.4.1, December 11, 2026
 
 - Power as the course boards are built: the whole board, Teensy included, runs from the 12 V DC supply on #2. The Teensy's USB power trace is cut, so USB carries data only and #3 OFF turns the Teensy off. Every power cut is #3 OFF (or the supply itself for a slower brown-out). #1 and #5 are no longer part of any instruction.

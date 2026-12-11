@@ -3,43 +3,73 @@
   "title": "v1.3.0",
   "library": "1.3.0",
   "date": "2026-12-10",
-  "intro": "First hardware run of the me2110 v1.3.0 draft: the competitionMode() repeat fix and SD card logging, timer-sampled switches and range sensor reads that do not wait (library main branch, ME2110_FAST_INPUTS). Every v1.2.0 behavior is rechecked. Most tests in Parts B to E run automated: upload ME2110_Bench.ino, connect the Teensy on the Run page, and the runner prompts each action and checks what the firmware reports. About 4 hours with the bench wired, split into two sessions.",
+  "intro": "First hardware run of me2110 v1.3.0: the competitionMode() repeat fix and SD card logging, timer-sampled switches and range sensor reads that do not wait (library main branch, ME2110_FAST_INPUTS). Every v1.2.0 behavior is rechecked. Most tests in Parts B to E run automated: upload ME2110_Bench.ino, connect the Teensy on the Run page, and the runner prompts each action and checks what the firmware reports. About 4 hours with the bench wired, split into two sessions.",
   "files": [
     [
-      "me2110 main branch ZIP",
-      "The library under test: github.com/me2110/me2110, Code > Download ZIP from main (commit 1f6c31f or later)"
+      "me2110 library",
+      "The library under test, main branch. Install with Sketch > Include Library > Add .ZIP Library. Its examples hold the four library sketches below.",
+      {
+        "url": "https://github.com/me2110/me2110/archive/refs/heads/main.zip",
+        "label": "Download ZIP"
+      }
     ],
     [
-      "firmware/ME2110_Bench/ME2110_Bench.ino",
-      "Bench firmware for the automated tests. The runner switches its modes over USB."
+      "ME2110_Bench.ino",
+      "Bench firmware for the automated tests. The runner switches its modes over USB.",
+      {
+        "embed": "firmware/ME2110_Bench/ME2110_Bench.ino"
+      }
+    ],
+    [
+      "Pulse_Generator.ino",
+      "Second board (Teensy or any Arduino): 200 switch closures, 500 ms apart, 10 ms, or 25 ms with pin 3 jumpered to GND.",
+      {
+        "embed": "sketches/Pulse_Generator/Pulse_Generator.ino"
+      }
     ],
     [
       "me2110_BenchTest.ino",
-      "Every library function from the Serial Monitor, for running Part B by hand"
+      "Every library function from the Serial Monitor, for running Part B by hand. Library example.",
+      {
+        "lib": "examples/me2110_BenchTest/me2110_BenchTest.ino"
+      }
     ],
     [
       "me2110_Telemetry.ino",
-      "File > Examples > me2110"
+      "Telemetry example for B.11, D.3, D.8 and D.10. Library example.",
+      {
+        "lib": "examples/me2110_Telemetry/me2110_Telemetry.ino"
+      }
     ],
     [
       "Inputs_Bench.ino",
-      "File > Examples > me2110. Part C by hand, from the Serial Monitor"
+      "Part C by hand, from the Serial Monitor. Library example.",
+      {
+        "lib": "examples/Inputs_Bench/Inputs_Bench.ino"
+      }
     ],
     [
       "SD_Pulse_Count.ino",
-      "File > Examples > me2110. D.4 pulse count by hand"
+      "D.4 pulse count by hand. Library example.",
+      {
+        "lib": "examples/SD_Pulse_Count/SD_Pulse_Count.ino"
+      }
     ],
     [
-      "sketches/Pulse_Generator/Pulse_Generator.ino",
-      "Second board (Teensy or any Arduino): 200 switch closures, 500 ms apart, 10 ms, or 25 ms with pin 3 jumpered to GND"
+      "Logic Sandbox",
+      "Live telemetry and Open SD log on Analysis > Hardware. Chrome or Edge.",
+      {
+        "url": "https://me2110.github.io/me2110-logic-sandbox/",
+        "label": "Open"
+      }
     ],
     [
-      "logic-sandbox-draft.html",
-      "Logic Sandbox v0.6 preview, opened in Chrome"
-    ],
-    [
-      "State Builder draft",
-      "From the robustness-fixes branch, for Part E and the four-machine sketch"
+      "State Builder",
+      "Timeline examples for E.1 and the four-machine sketch for B.12 and F.1. Copy for Arduino IDE, then upload.",
+      {
+        "url": "https://me2110.github.io/me2110-state-builder/",
+        "label": "Open"
+      }
     ]
   ],
   "wiring": [
@@ -145,6 +175,9 @@
               "l": "Library commit",
               "text": true
             }
+          ],
+          "files": [
+            "me2110 library"
           ]
         },
         {
@@ -156,9 +189,9 @@
             "Verify me2110_BenchTest.ino.",
             "Verify me2110_Telemetry.ino.",
             "Verify Inputs_Bench.ino and SD_Pulse_Count.ino (File > Examples > me2110).",
-            "Verify firmware/ME2110_Bench/ME2110_Bench.ino.",
+            "Verify ME2110_Bench.ino.",
             "Generate Full robot (four machines) with Telemetry checked in the State Builder and verify it.",
-            "Generate one Timeline example from the State Builder draft and verify it."
+            "Generate one Timeline example from the State Builder and verify it."
           ],
           "pass": [
             "All sketches compile with no errors",
@@ -178,6 +211,14 @@
           ],
           "guides": [
             "firmware"
+          ],
+          "files": [
+            "ME2110_Bench.ino",
+            "me2110_BenchTest.ino",
+            "me2110_Telemetry.ino",
+            "Inputs_Bench.ino",
+            "SD_Pulse_Count.ino",
+            "State Builder"
           ]
         },
         {
@@ -224,6 +265,10 @@
               "l": "Both 0 RAM",
               "u": "bytes"
             }
+          ],
+          "files": [
+            "me2110_BenchTest.ino",
+            "me2110_Telemetry.ino"
           ]
         },
         {
@@ -237,6 +282,9 @@
           ],
           "pass": [
             "Compiling stops with: robot.watch() takes a global number, bool or enum variable, not a String, array or struct."
+          ],
+          "files": [
+            "me2110_Telemetry.ino"
           ]
         }
       ]
@@ -340,7 +388,10 @@
                 "fast": "1"
               }
             ]
-          }
+          },
+          "files": [
+            "Pulse_Generator.ino"
+          ]
         },
         {
           "id": "C.13",
@@ -1122,6 +1173,10 @@
           "guides": [
             "outputs",
             "power12"
+          ],
+          "files": [
+            "me2110_Telemetry.ino",
+            "Logic Sandbox"
           ]
         },
         {
@@ -1189,6 +1244,10 @@
           },
           "guides": [
             "bench"
+          ],
+          "files": [
+            "State Builder",
+            "Logic Sandbox"
           ]
         }
       ]
@@ -1317,6 +1376,10 @@
           },
           "guides": [
             "outputs"
+          ],
+          "files": [
+            "me2110_Telemetry.ino",
+            "Logic Sandbox"
           ]
         },
         {
@@ -1334,6 +1397,10 @@
           ],
           "guides": [
             "outputs"
+          ],
+          "files": [
+            "me2110_Telemetry.ino",
+            "Logic Sandbox"
           ]
         },
         {
@@ -1422,7 +1489,11 @@
                 ]
               }
             ]
-          }
+          },
+          "files": [
+            "Pulse_Generator.ino",
+            "SD_Pulse_Count.ino"
+          ]
         },
         {
           "id": "D.5",
@@ -1568,6 +1639,10 @@
           },
           "guides": [
             "outputs"
+          ],
+          "files": [
+            "me2110_Telemetry.ino",
+            "Logic Sandbox"
           ]
         },
         {
@@ -1623,6 +1698,9 @@
           },
           "guides": [
             "firmware"
+          ],
+          "files": [
+            "Logic Sandbox"
           ]
         },
         {
@@ -1648,7 +1726,10 @@
           ],
           "auto": {
             "r": "sdfull"
-          }
+          },
+          "files": [
+            "Logic Sandbox"
+          ]
         }
       ]
     },
@@ -1663,7 +1744,7 @@
           "min": 10,
           "why": "A brief dropout must not restart the sequence. A real stop must.",
           "steps": [
-            "Generate one Timeline example from the State Builder draft, upload, slot empty.",
+            "Generate one Timeline example from the State Builder, upload, slot empty.",
             "Close the track: the sequence starts on time.",
             "About 10 s in, flick the track open well under 1 s, then close it.",
             "Open and hold over 2 s, then close.",
@@ -1687,6 +1768,9 @@
           "guides": [
             "power12",
             "outputs"
+          ],
+          "files": [
+            "State Builder"
           ]
         }
       ]
@@ -1713,6 +1797,10 @@
           "guides": [
             "bench",
             "power12"
+          ],
+          "files": [
+            "State Builder",
+            "Logic Sandbox"
           ]
         },
         {
@@ -1776,7 +1864,7 @@
       "intro": "Automated tests run against ME2110_Bench.ino on the robot's Teensy. The runner prompts each action, reads what the firmware reports, fills in the record fields and ticks the pass lines it can check. Results stay the tester's call: review, then mark Pass, Fail or Skip.",
       "steps": [
         "Connect the 12 V DC supply to #2 and turn #3 ON, then connect the Teensy's USB to the computer. USB carries data only: the Teensy takes its power from #2.",
-        "Install the library under test, then open firmware/ME2110_Bench/ME2110_Bench.ino from this repo and upload it to the robot's Teensy.",
+        "Install the library under test, then upload ME2110_Bench.ino to the robot's Teensy. Both download from Setup > Files, or from the Automated steps card on any automated test.",
         "Close the Arduino Serial Monitor. Only one program can hold the port.",
         "Open this page from the GitHub Pages site in Chrome or Edge. Web Serial does not work in other browsers or inside the copy published in Claude.",
         "Press Connect Teensy on the Run page and pick the Teensy. The bar turns green and shows the library version, the fast inputs setting and the build time.",
@@ -2327,7 +2415,7 @@
       ],
       "steps": [
         "Seat the second Teensy in a spare driver board. Leave nothing else plugged into its #7 connector.",
-        "Power its board from 12 V on #2 with #3 ON, connect USB, and upload sketches/Pulse_Generator/Pulse_Generator.ino.",
+        "Power its board from 12 V on #2 with #3 ON, connect USB, and upload Pulse_Generator.ino (Setup > Files, or the Files box on C.12 and D.4).",
         "Pulse length: leave the generator #7 ENCB pin (Teensy pin 3) open for 10 ms pulses (D.4), or jumper ENCB to GND for 25 ms pulses (C.12). The LED blinks once for 10 ms or twice for 25 ms at power-up.",
         "On the robot, remove the input 4 switch: its wires in #8 SCK1 and #7 GND.",
         "Wire the generator #7 ENCA pin to the robot #8 SCK1 pin.",

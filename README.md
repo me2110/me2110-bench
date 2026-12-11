@@ -17,7 +17,7 @@ Results live only in that browser's storage. Nothing is sent anywhere.
 
 ## Automated tests
 
-1. Upload `firmware/ME2110_Bench/ME2110_Bench.ino` with the library under test. Close the Arduino Serial Monitor.
+1. Upload `ME2110_Bench.ino` with the library under test. Both download from Setup > Files. Close the Arduino Serial Monitor.
 2. Open the page from GitHub Pages in Chrome or Edge (Web Serial). Press **Connect Teensy** on the Run page. The bar shows the library version, the fast inputs setting and the build time.
 3. Open a test with an **Automated steps** card and press **Run automated steps**. Follow the prompts. **Stop** turns every output off.
 

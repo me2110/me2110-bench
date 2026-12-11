@@ -169,6 +169,12 @@ textarea{width:100%;min-height:84px;border:1px solid var(--line);border-radius:8
 .alog ul{list-style:none;margin:6px 0 0;padding:0;font-size:14px;max-height:280px;overflow:auto}
 .alog li{padding:3px 8px;border-radius:6px}.alog li.ok{color:var(--good)}.alog li.no{color:var(--bad);background:var(--badw)}
 .btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.sm{min-height:36px;padding:0 12px;font-size:14px;display:inline-flex;align-items:center;text-decoration:none;color:inherit}
+.btn.sm.pri{color:#fff}
+.fget{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+.lk{color:var(--acc);font-size:14px}
+.files .frow{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 14px;padding:6px 0;border-bottom:1px solid var(--line)}
+.files .frow:last-of-type{border-bottom:0}
 .simpanel{background:var(--sheet);border:2px dashed var(--gold);border-radius:12px;margin:-6px 0 16px}
 .simpanel summary{padding:10px 14px;font-weight:650;cursor:pointer;min-height:44px}
 .simg{display:flex;flex-wrap:wrap;gap:8px;padding:0 14px 14px;font-size:14px}
@@ -205,7 +211,7 @@ pre.out{background:var(--bg);border:1px solid var(--line);border-radius:8px;padd
   <div class="card"><h3>This run</h3>
     <div class="grid2" id="runinfo"></div>
   </div>
-  <div class="card"><h3>Files</h3><div class="scroll"><table class="tbl stack" id="files"></table></div></div>
+  <div class="card"><h3>Files</h3><p class="hint" style="margin-top:0" id="fileshint"></p><p class="msg" id="filemsg" role="status"></p><div class="scroll"><table class="tbl stack" id="files"></table></div></div>
   <div class="card"><h3>Bench wiring</h3><div class="scroll"><table class="tbl stack" id="wiring"></table></div><ul id="extras"></ul></div>
   <div class="card"><h3>Sessions</h3><div class="scroll"><table class="tbl stack" id="sessions"></table></div></div>
   <div id="guides"></div>
@@ -261,11 +267,37 @@ pre.out{background:var(--bg);border:1px solid var(--line);border-radius:8px;padd
 <script>
 {
 const BUILT = /*__PROTOCOLS__*/[];
+const EMBEDS = /*__EMBEDS__*/{};   // repo files the protocols embed, by path
+const FRAMED = (() => { try { return window.top !== window; } catch (e) { return true; } })();
 const NEWEST = BUILT[BUILT.length - 1];
 const BUILT_IDS = BUILT.map(p => p.id);
 
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+// Files: [name, purpose, source]. source is { embed: repo path } (in the page: Download and Copy),
+// { url, label } (a link), or { lib: path in the me2110 library repo } (GitHub and raw links).
+function fileGet(f) {
+  const src = f && f[2]; if (!src) return "";
+  if (src.embed) {
+    const gh = "https://github.com/me2110/me2110-bench/blob/main/" + src.embed;
+    return EMBEDS[src.embed] != null
+      ? `<button type="button" class="btn sm pri" data-dl="${esc(src.embed)}">Download</button><button type="button" class="btn sm" data-cpf="${esc(src.embed)}">Copy</button><a class="lk" href="${esc(gh)}" target="_blank" rel="noopener">GitHub</a>`
+      : `<a class="btn sm" href="${esc(gh)}" target="_blank" rel="noopener">GitHub</a>`;
+  }
+  if (src.url) return `<a class="btn sm pri" href="${esc(src.url)}" target="_blank" rel="noopener">${esc(src.label || "Open")}</a>`;
+  if (src.lib) return `<a class="btn sm" href="${esc("https://raw.githubusercontent.com/me2110/me2110/main/" + src.lib)}" target="_blank" rel="noopener">Raw file</a><a class="lk" href="${esc("https://github.com/me2110/me2110/blob/main/" + src.lib)}" target="_blank" rel="noopener">GitHub</a><span class="hint">Also in File &gt; Examples &gt; me2110</span>`;
+  return "";
+}
+function fileRows(names) { const p = proto(); return (names || []).map(n => (p.files || []).find(f => f[0] === n)).filter(Boolean); }
+function filesCard(t) {
+  const rows = fileRows(t.files); if (!rows.length) return "";
+  return `<div class="card files"><h3>Files for this test</h3>${rows.map(f => `<div class="frow"><span class="fname"><code>${esc(f[0])}</code></span><span class="fget">${fileGet(f)}</span></div>`).join("")}<p class="msg" id="filemsg2" role="status"></p><p class="hint" style="margin-bottom:0">${FRAMED ? "Downloads may be blocked inside this preview: use Copy, or the GitHub Pages site." : "A downloaded sketch opens in the Arduino IDE, which offers to put it in a folder of its own name. Accept."}</p></div>`;
+}
+function downloadEmbed(path, msgEl) {
+  const text = EMBEDS[path]; if (text == null) return;
+  try { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type: "text/plain" })); a.download = path.split("/").pop(); document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); if (msgEl) flash(msgEl, "Downloading " + path.split("/").pop() + "."); }
+  catch (e) { if (msgEl) flash(msgEl, "Download blocked here. Use Copy, or open the runner from GitHub Pages."); }
+}
 const store = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
 const nowStamp = () => { const d = new Date(), p = n => String(n).padStart(2, "0"); return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()) + " " + p(d.getHours()) + ":" + p(d.getMinutes()); };
 
@@ -334,6 +366,7 @@ function renderTest() {
   <div class="meta"><span>${esc(t.part.id + " " + t.part.title)}</span>${ses ? `<span>${esc(ses.name)}</span>` : ""}<span>about ${t.min || "?"} min</span><span>${i + 1} of ${seq.length}</span></div></div>
   <p class="why">${esc(t.why || "")}</p>
   ${t.warn ? `<div class="warn">${esc(t.warn)}</div>` : ""}${t.changed ? `<div class="chg"><b>Changed in this release.</b> ${esc(t.changed)}</div>` : ""}
+  ${filesCard(t)}
   ${guidesHtml(t.guides, true)}
   ${Auto.cardHtml(t)}
   <div class="cols"><div>
@@ -435,7 +468,8 @@ function renderSetup() {
   const fields = [["tester", "Tester"], ["board", "Board or Teensy serial"], ["commit", "Library commit or zip"], ["sandbox", "Sandbox build"], ["date", "Started"]];
   if (!r.info.date) r.info.date = r.started;
   $("#runinfo").innerHTML = fields.map(([k, l]) => `<div class="rf"><label for="i-${k}">${l}</label><div class="in"><input id="i-${k}" data-i="${k}" value="${esc(r.info[k] || "")}" autocomplete="off"></div></div>`).join("");
-  $("#files").innerHTML = "<thead><tr><th>File</th><th>Purpose</th></tr></thead><tbody>" + (p.files || []).map(f => `<tr><td data-l="File"><code>${esc(f[0])}</code></td><td data-l="Purpose">${esc(f[1])}</td></tr>`).join("") + "</tbody>";
+  $("#files").innerHTML = "<thead><tr><th>File</th><th>Purpose</th><th>Get</th></tr></thead><tbody>" + (p.files || []).map(f => `<tr><td data-l="File"><code>${esc(f[0])}</code></td><td data-l="Purpose">${esc(f[1])}</td><td data-l="Get" class="fget">${fileGet(f)}</td></tr>`).join("") + "</tbody>";
+  $("#fileshint").textContent = FRAMED ? "Downloads may be blocked inside this preview. Copy works here, and every download works from the GitHub Pages site." : "Sketches download as .ino files. The Arduino IDE offers to put a downloaded sketch in a folder of its own name: accept.";
   $("#wiring").innerHTML = "<thead><tr><th>Connector</th><th>Connect</th></tr></thead><tbody>" + (p.wiring || []).map(f => `<tr><td data-l="Connector">${esc(f[0])}</td><td data-l="Connect">${esc(f[1])}</td></tr>`).join("") + "</tbody>";
   $("#extras").innerHTML = (p.extras || []).map(x => `<li>${esc(x)}</li>`).join("");
   $("#guides").innerHTML = guidesHtml((p.guides || []).map(g => g.id), false);
@@ -476,7 +510,7 @@ function renderAll() {
   renderTest(); renderTop(); renderSide(); Auto.renderBar(); Auto.renderSim();
   if (view === "setup") renderSetup(); if (view === "results") renderResults(); if (view === "protocols") renderProtos();
 }
-function flash(el, s) { const m = $(el); m.textContent = s; setTimeout(() => { if (m.textContent === s) m.textContent = ""; }, 4000); }
+function flash(el, s) { const m = $(el); if (!m) return; m.textContent = s; setTimeout(() => { if (m.textContent === s) m.textContent = ""; }, 4000); }
 async function copy(text, el) { try { await navigator.clipboard.writeText(text); flash(el, "Copied."); } catch (e) { const ta = document.createElement("textarea"); ta.value = text; document.body.appendChild(ta); ta.select(); let ok = false; try { ok = document.execCommand("copy"); } catch (x) {} ta.remove(); flash(el, ok ? "Copied." : "Copy was blocked here. Select the text in the box and copy it by hand."); } }
 
 function validProto(o) { return o && typeof o.id === "string" && typeof o.title === "string" && Array.isArray(o.parts) && o.parts.every(p => p && p.id && Array.isArray(p.tests) && p.tests.every(t => t && t.id && t.title)); }
@@ -512,6 +546,10 @@ document.addEventListener("click", e => {
     case "clrcan": $("#clrbox").hidden = true; break;
     case "clrsim": { const t = run().t; Object.keys(t).forEach(id => { if (t[id].sim) delete t[id]; }); save(); renderAll(); flash("#resmsg", "Simulated results cleared."); break; }
     case "clrgo": delete all[pid]; save(); $("#clrbox").hidden = true; renderAll(); flash("#resmsg", "Cleared."); break;
+    default:
+      if (b.dataset.dl) { downloadEmbed(b.dataset.dl, b.closest("#v-setup") ? "#filemsg" : "#filemsg2"); break; }
+      if (b.dataset.cpf) { copy(EMBEDS[b.dataset.cpf] || "", b.closest("#v-setup") ? "#filemsg" : "#filemsg2"); break; }
+      break;
     case "cpproto": copy(JSON.stringify(proto(), null, 1), "#pmsg"); break;
     case "pastep": $("#pin").hidden = false; $("#pta").focus(); break;
     case "pcan": $("#pin").hidden = true; break;
