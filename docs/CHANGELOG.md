@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.0, December 10, 2026
+
+- Wiring diagrams on every test that needs wired connections. One drawing of the driver board, from the connector map, with the connectors a test uses highlighted and the device on each pin. On phones each drawing becomes a list of pin-to-device runs.
+- New guides: Bench wiring (the whole board, on the Setup page, B.12 and F.1), inputs, track and outputs, range sensors, competition power on 12 V DC, and the USB link with the #5 switch. 29 tests open at least one wiring guide.
+- `npm test` checks that every build placeholder is in the template.
+
 ## 0.3.1, December 10, 2026
 
 - v1.3.0 protocol follows the library's 15 ms debounce window: C.13, C.14 and C.17 use 15 ms, and C.12 uses 25 ms pulses (10 ms pulses count 0 with the window, by design). D.4 keeps 10 ms pulses on raw reads.

@@ -6,6 +6,7 @@ let fails = 0;
 const bad = (f, m) => { fails++; console.log('FAIL', f + ':', m); };
 const ids = new Set();
 const template = fs.readFileSync(path.join(__dirname, '..', 'src/template.html'), 'utf8');
+const boardSrc = fs.readFileSync(path.join(__dirname, '..', 'src/board.js'), 'utf8');
 const autoSrc = fs.readFileSync(path.join(__dirname, '..', 'src/auto.js'), 'utf8');
 for (const f of fs.readdirSync(dir).filter(x => x.endsWith('.json'))) {
   let p;
@@ -51,7 +52,7 @@ for (const f of fs.readdirSync(dir).filter(x => x.endsWith('.json'))) {
   for (const g of p.guides || []) {
     if (!g.id || !g.title) bad(f, 'guide missing id or title');
     if (gids.has(g.id)) bad(f, 'duplicate guide ' + g.id); gids.add(g.id);
-    if (g.diagram && !new RegExp('\\n' + g.diagram + ': \\{').test(template)) bad(f, 'guide ' + g.id + ' names unknown diagram ' + g.diagram);
+    if (g.diagram && !new RegExp('\\n\\s*' + g.diagram + ': ').test(template + '\n' + boardSrc)) bad(f, 'guide ' + g.id + ' names unknown diagram ' + g.diagram);
   }
   for (const pt of p.parts) for (const t of pt.tests || []) for (const g of t.guides || []) if (!gids.has(g)) bad(f, t.id + ' names missing guide ' + g);
   for (const s of p.sessions || []) for (const id of s.parts || []) if (!partIds.has(id)) bad(f, 'session ' + s.name + ' names missing part ' + id);
@@ -61,6 +62,8 @@ for (const f of fs.readdirSync(dir).filter(x => x.endsWith('.json'))) {
   if (/[–—]/.test(text)) bad(f, 'contains an en or em dash');
   console.log(fails ? '' : 'ok', f, testIds.size, 'tests');
 }
+// every build placeholder must be filled
+for (const ph of ['__PROTOCOLS__', '__AUTO__', '__BOARD__']) if (!fs.readFileSync(path.join(__dirname, '..', 'src/template.html'), 'utf8').includes('/*' + ph + '*/')) bad('src/template.html', 'placeholder /*' + ph + '*/ missing');
 // the built page must parse (run node build.js first)
 const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
 const js = html.match(/<script>([\s\S]*)<\/script>\s*<\/body>/);

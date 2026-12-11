@@ -81,6 +81,7 @@
     ]
   ],
   "extras": [
+    "Wiring: see Bench wiring: the whole board, under Guides below.",
     "Tape measure and a flat target about 20 × 20 cm",
     "USB cable and the 12 V DC supply used at competition",
     "Card A: name-brand FAT32 microSD, 16 or 32 GB. Card B: the cheapest card available, FAT32. Card C: 64 GB or larger, left as exFAT.",
@@ -174,6 +175,9 @@
               "l": "BenchTest RAM",
               "u": "bytes"
             }
+          ],
+          "guides": [
+            "firmware"
           ]
         },
         {
@@ -266,7 +270,10 @@
           ],
           "auto": {
             "r": "rate"
-          }
+          },
+          "guides": [
+            "sensors"
+          ]
         },
         {
           "id": "C.12",
@@ -303,6 +310,7 @@
             }
           ],
           "guides": [
+            "inputs",
             "pulsegen"
           ],
           "auto": {
@@ -379,7 +387,10 @@
                 "label": "Filtered count"
               }
             ]
-          }
+          },
+          "guides": [
+            "inputs"
+          ]
         },
         {
           "id": "C.14",
@@ -414,7 +425,10 @@
                 "label": "Taps reported"
               }
             ]
-          }
+          },
+          "guides": [
+            "inputs"
+          ]
         },
         {
           "id": "C.15",
@@ -513,7 +527,10 @@
               "recoverPass": 3,
               "within": 5
             }
-          }
+          },
+          "guides": [
+            "sensors"
+          ]
         },
         {
           "id": "C.16",
@@ -619,7 +636,10 @@
               "k": "rec2",
               "pass": 3
             }
-          }
+          },
+          "guides": [
+            "sensors"
+          ]
         },
         {
           "id": "C.17",
@@ -641,7 +661,10 @@
             "c17": true,
             "closures": 5,
             "deb": 15
-          }
+          },
+          "guides": [
+            "outputs"
+          ]
         }
       ]
     },
@@ -678,7 +701,10 @@
           ],
           "auto": {
             "r": "inputs"
-          }
+          },
+          "guides": [
+            "inputs"
+          ]
         },
         {
           "id": "B.2",
@@ -694,7 +720,10 @@
           ],
           "auto": {
             "r": "outputs"
-          }
+          },
+          "guides": [
+            "outputs"
+          ]
         },
         {
           "id": "B.3",
@@ -709,7 +738,10 @@
           ],
           "auto": {
             "r": "args"
-          }
+          },
+          "guides": [
+            "outputs"
+          ]
         },
         {
           "id": "B.4",
@@ -734,7 +766,10 @@
           ],
           "auto": {
             "r": "gate"
-          }
+          },
+          "guides": [
+            "outputs"
+          ]
         },
         {
           "id": "B.5",
@@ -763,7 +798,10 @@
           ],
           "auto": {
             "r": "fallback"
-          }
+          },
+          "guides": [
+            "outputs"
+          ]
         },
         {
           "id": "B.6",
@@ -800,7 +838,10 @@
                 "label": "Presses counted"
               }
             ]
-          }
+          },
+          "guides": [
+            "inputs"
+          ]
         },
         {
           "id": "B.7",
@@ -817,7 +858,10 @@
           ],
           "auto": {
             "r": "resync"
-          }
+          },
+          "guides": [
+            "inputs"
+          ]
         },
         {
           "id": "B.8",
@@ -843,7 +887,10 @@
           ],
           "auto": {
             "r": "encoder"
-          }
+          },
+          "guides": [
+            "inputs"
+          ]
         },
         {
           "id": "B.9",
@@ -917,7 +964,10 @@
             },
             "rt": "rt",
             "lr": "lr"
-          }
+          },
+          "guides": [
+            "sensors"
+          ]
         },
         {
           "id": "B.10",
@@ -1006,7 +1056,10 @@
               "pass": 2,
               "restart": true
             }
-          }
+          },
+          "guides": [
+            "sensors"
+          ]
         },
         {
           "id": "B.11",
@@ -1065,7 +1118,11 @@
             ],
             "fps": "fps",
             "drop": "drop"
-          }
+          },
+          "guides": [
+            "outputs",
+            "power12"
+          ]
         },
         {
           "id": "B.12",
@@ -1129,7 +1186,10 @@
             ],
             "fps": "fps",
             "drop": "drop"
-          }
+          },
+          "guides": [
+            "bench"
+          ]
         }
       ]
     },
@@ -1254,7 +1314,10 @@
                 ]
               }
             ]
-          }
+          },
+          "guides": [
+            "outputs"
+          ]
         },
         {
           "id": "D.8",
@@ -1268,6 +1331,9 @@
           "pass": [
             "Same states and outputs at the same times",
             "Card has watch values from power-up, live view from connection"
+          ],
+          "guides": [
+            "outputs"
           ]
         },
         {
@@ -1457,7 +1523,10 @@
                 }
               }
             ]
-          }
+          },
+          "guides": [
+            "outputs"
+          ]
         },
         {
           "id": "D.10",
@@ -1496,7 +1565,10 @@
           ],
           "auto": {
             "r": "cardpull"
-          }
+          },
+          "guides": [
+            "outputs"
+          ]
         },
         {
           "id": "D.6",
@@ -1548,7 +1620,10 @@
                 ]
               }
             ]
-          }
+          },
+          "guides": [
+            "firmware"
+          ]
         },
         {
           "id": "D.9",
@@ -1608,7 +1683,11 @@
           ],
           "auto": {
             "r": "timeline"
-          }
+          },
+          "guides": [
+            "power12",
+            "outputs"
+          ]
         }
       ]
     },
@@ -1630,6 +1709,10 @@
           "pass": [
             "Behavior matches B.12",
             "Card log shows all four machines and every press"
+          ],
+          "guides": [
+            "bench",
+            "power12"
           ]
         },
         {
@@ -1670,7 +1753,10 @@
                 ]
               }
             ]
-          }
+          },
+          "guides": [
+            "power12"
+          ]
         }
       ]
     }
@@ -1689,6 +1775,7 @@
       "title": "Bench firmware and the USB link",
       "intro": "Automated tests run against ME2110_Bench.ino on the robot's Teensy. The runner prompts each action, reads what the firmware reports, fills in the record fields and ticks the pass lines it can check. Results stay the tester's call: review, then mark Pass, Fail or Skip.",
       "steps": [
+        "Set #5 to USB POWER (PROGRAM). Connect the Teensy's USB to the computer.",
         "Install the library under test, then open firmware/ME2110_Bench/ME2110_Bench.ino from this repo and upload it to the robot's Teensy.",
         "Close the Arduino Serial Monitor. Only one program can hold the port.",
         "Open this page from the GitHub Pages site in Chrome or Edge. Web Serial does not work in other browsers or inside the copy published in Claude.",
@@ -1700,6 +1787,540 @@
         "The fast inputs setting in the bar tells which library build is running. none means the library has no ME2110_FAST_INPUTS option.",
         "Simulated Teensy, in the link bar, runs every automated test against a stand-in with a Simulated bench panel. Use it to rehearse a protocol before a bench session. Its results are not hardware results.",
         "Tests that need the Logic Sandbox (B.11, D.3 views, D.8) still need the port: press Disconnect here first."
+      ],
+      "diagram": "usb",
+      "caption": "The Teensy's USB port is at the bottom edge, beside #5. The SD card slot is at the other end of the Teensy."
+    },
+    {
+      "id": "bench",
+      "title": "Bench wiring: the whole board",
+      "diagram": "bench",
+      "intro": "The full bench for a release test: every input, output and sensor on one driver board, the 12 V DC supply for motors and loads, and the Teensy on USB. Wire this once before Session 1. Each test opens a smaller drawing of only the connections it uses.",
+      "caption": "Pin order matches the board silkscreen. Left edge, top to bottom: #9, #10, #11, #12, #13. Right edge: #6, #7, #8. #4, #1, #3 and #2 along the top, #0 and #5 along the bottom.",
+      "tableHead": [
+        "Connector",
+        "Pin",
+        "Connect to"
+      ],
+      "table": [
+        [
+          "#0 Track",
+          "GND",
+          "Track switch, one leg"
+        ],
+        [
+          "#0 Track",
+          "D37",
+          "Track switch, other leg"
+        ],
+        [
+          "#4 M1",
+          "both terminals",
+          "Motor 1 leads"
+        ],
+        [
+          "#4 M2",
+          "both terminals",
+          "Motor 2 leads"
+        ],
+        [
+          "#6 Outputs",
+          "DO1+ (12 V)",
+          "Load 1 +"
+        ],
+        [
+          "#6 Outputs",
+          "DO1-",
+          "Load 1 -"
+        ],
+        [
+          "#6 Outputs",
+          "DO2+ (12 V)",
+          "Load 2 +"
+        ],
+        [
+          "#6 Outputs",
+          "DO2-",
+          "Load 2 -"
+        ],
+        [
+          "#6 Outputs",
+          "DO3+ (12 V)",
+          "Load 3 +"
+        ],
+        [
+          "#6 Outputs",
+          "DO3-",
+          "Load 3 -"
+        ],
+        [
+          "#6 Outputs",
+          "DO4+ (12 V)",
+          "Load 4 +"
+        ],
+        [
+          "#6 Outputs",
+          "DO4-",
+          "Load 4 -"
+        ],
+        [
+          "#7 Encoder",
+          "GND",
+          "Encoder GND"
+        ],
+        [
+          "#7 Encoder",
+          "ENCB",
+          "Encoder B"
+        ],
+        [
+          "#7 Encoder",
+          "ENCA",
+          "Encoder A"
+        ],
+        [
+          "#7 Encoder",
+          "3.3V",
+          "Encoder VCC"
+        ],
+        [
+          "#8 SPI",
+          "SCK1",
+          "Switch 4, one leg (input 4)"
+        ],
+        [
+          "#8 SPI",
+          "MOSI1",
+          "Switch 5, one leg"
+        ],
+        [
+          "#8 SPI",
+          "MISO1",
+          "Switch 6, one leg"
+        ],
+        [
+          "#8 SPI",
+          "CS1",
+          "Switch 7, one leg"
+        ],
+        [
+          "#7 Encoder",
+          "GND",
+          "Other leg of switches 4 to 7"
+        ],
+        [
+          "#11 A0/A1",
+          "A0",
+          "Switch 8, one leg"
+        ],
+        [
+          "#11 A0/A1",
+          "GND",
+          "Other leg of switches 8 and 9"
+        ],
+        [
+          "#11 A0/A1",
+          "A1",
+          "Switch 9, one leg"
+        ],
+        [
+          "#12 POT",
+          "GND",
+          "Pot, one end"
+        ],
+        [
+          "#12 POT",
+          "A2",
+          "Pot wiper (middle)"
+        ],
+        [
+          "#12 POT",
+          "3.3V",
+          "Pot, other end"
+        ],
+        [
+          "#9 US",
+          "3.3V",
+          "Ultrasonic VCC"
+        ],
+        [
+          "#9 US",
+          "TRIG",
+          "Ultrasonic Trig"
+        ],
+        [
+          "#9 US",
+          "ECHO",
+          "Ultrasonic Echo"
+        ],
+        [
+          "#9 US",
+          "GND",
+          "Ultrasonic Gnd"
+        ],
+        [
+          "#13 LIDAR",
+          "3.3V",
+          "LIDAR VIN"
+        ],
+        [
+          "#13 LIDAR",
+          "SDA",
+          "LIDAR SDA"
+        ],
+        [
+          "#13 LIDAR",
+          "SCL",
+          "LIDAR SCL"
+        ],
+        [
+          "#1 12V",
+          "barrel jack",
+          "12 V DC supply, center positive"
+        ],
+        [
+          "#2 12V",
+          "- and +",
+          "12 V DC supply - and +"
+        ],
+        [
+          "#5",
+          "switch",
+          "USB POWER (PROGRAM) while USB is connected"
+        ],
+        [
+          "#3",
+          "switch",
+          "ON to power the board"
+        ]
+      ],
+      "steps": [
+        "Power off while wiring: #3 OFF, USB unplugged.",
+        "Wire the inputs: track switch on #0, encoder on #7, switches 4 to 7 on #8 with their other legs to #7 GND (manual Fig. 16), switches 8 and 9 on #11, pot on #12.",
+        "Wire the outputs: Motor 1 and Motor 2 on #4, a 12 V LED or small 12 V load on each of DO1 to DO4 on #6.",
+        "Plug in the ultrasonic on #9 and the LIDAR on #13.",
+        "Connect the 12 V DC supply to #1 (barrel jack) and #2 (- and +).",
+        "Set #5 to USB POWER (PROGRAM), connect the Teensy's USB to the computer, then #3 ON.",
+        "Check every connection against the table."
+      ],
+      "notes": [
+        "Wire colors in the drawings: red is power, black is ground, gold is a signal, blue is USB.",
+        "The DO outputs switch 12 V. An LED needs a resistor sized for 12 V, or use an LED module rated for 12 V.",
+        "Connector #13 has no ground pin in the connector map. Ground the LIDAR the way the course robot does.",
+        "#10 IR is not used on the bench."
+      ]
+    },
+    {
+      "id": "inputs",
+      "title": "Wiring: inputs",
+      "diagram": "inputs",
+      "intro": "Track switch, encoder, switches 4 to 9 and the pot. A switch closes its input to ground: readButton() reads 1 while it is closed.",
+      "caption": "Pin order matches the board silkscreen. Left edge, top to bottom: #9, #10, #11, #12, #13. Right edge: #6, #7, #8. #4, #1, #3 and #2 along the top, #0 and #5 along the bottom.",
+      "tableHead": [
+        "Connector",
+        "Pin",
+        "Connect to"
+      ],
+      "table": [
+        [
+          "#0 Track",
+          "GND",
+          "Track switch, one leg"
+        ],
+        [
+          "#0 Track",
+          "D37",
+          "Track switch, other leg"
+        ],
+        [
+          "#7 Encoder",
+          "GND",
+          "Encoder GND"
+        ],
+        [
+          "#7 Encoder",
+          "ENCB",
+          "Encoder B"
+        ],
+        [
+          "#7 Encoder",
+          "ENCA",
+          "Encoder A"
+        ],
+        [
+          "#7 Encoder",
+          "3.3V",
+          "Encoder VCC"
+        ],
+        [
+          "#8 SPI",
+          "SCK1",
+          "Switch 4, one leg (input 4)"
+        ],
+        [
+          "#8 SPI",
+          "MOSI1",
+          "Switch 5, one leg"
+        ],
+        [
+          "#8 SPI",
+          "MISO1",
+          "Switch 6, one leg"
+        ],
+        [
+          "#8 SPI",
+          "CS1",
+          "Switch 7, one leg"
+        ],
+        [
+          "#7 Encoder",
+          "GND",
+          "Other leg of switches 4 to 7"
+        ],
+        [
+          "#11 A0/A1",
+          "A0",
+          "Switch 8, one leg"
+        ],
+        [
+          "#11 A0/A1",
+          "GND",
+          "Other leg of switches 8 and 9"
+        ],
+        [
+          "#11 A0/A1",
+          "A1",
+          "Switch 9, one leg"
+        ],
+        [
+          "#12 POT",
+          "GND",
+          "Pot, one end"
+        ],
+        [
+          "#12 POT",
+          "A2",
+          "Pot wiper (middle)"
+        ],
+        [
+          "#12 POT",
+          "3.3V",
+          "Pot, other end"
+        ]
+      ],
+      "steps": [
+        "Track switch: one leg to #0 GND, the other to #0 D37.",
+        "Encoder: GND, B, A and VCC to #7 GND, ENCB, ENCA and 3.3V.",
+        "Switches 4 to 7: one leg each to #8 SCK1, MOSI1, MISO1 and CS1, the other leg to #7 GND (#8 has no ground pin).",
+        "Switches 8 and 9: one leg each to #11 A0 and A1, the other legs to #11 GND.",
+        "Pot: the ends to #12 GND and 3.3V, the wiper to A2."
+      ],
+      "notes": [
+        "Input 4 is the one most tests use: the switch on #8 SCK1.",
+        "Input 2 and 3 are the encoder lines A and B. With nothing attached to the encoder interrupts, they read as plain switches."
+      ]
+    },
+    {
+      "id": "outputs",
+      "title": "Wiring: track and outputs",
+      "diagram": "outputs",
+      "intro": "The track switch gates every output in competition mode. Motors on #4, loads on #6, power for both from the 12 V DC supply. The runner reads the output pins back, so the loads only need to be visible.",
+      "caption": "Pin order matches the board silkscreen. Left edge, top to bottom: #9, #10, #11, #12, #13. Right edge: #6, #7, #8. #4, #1, #3 and #2 along the top, #0 and #5 along the bottom.",
+      "tableHead": [
+        "Connector",
+        "Pin",
+        "Connect to"
+      ],
+      "table": [
+        [
+          "#0 Track",
+          "GND",
+          "Track switch, one leg"
+        ],
+        [
+          "#0 Track",
+          "D37",
+          "Track switch, other leg"
+        ],
+        [
+          "#4 M1",
+          "both terminals",
+          "Motor 1 leads"
+        ],
+        [
+          "#4 M2",
+          "both terminals",
+          "Motor 2 leads"
+        ],
+        [
+          "#6 Outputs",
+          "DO1+ (12 V)",
+          "Load 1 +"
+        ],
+        [
+          "#6 Outputs",
+          "DO1-",
+          "Load 1 -"
+        ],
+        [
+          "#6 Outputs",
+          "DO2+ (12 V)",
+          "Load 2 +"
+        ],
+        [
+          "#6 Outputs",
+          "DO2-",
+          "Load 2 -"
+        ],
+        [
+          "#6 Outputs",
+          "DO3+ (12 V)",
+          "Load 3 +"
+        ],
+        [
+          "#6 Outputs",
+          "DO3-",
+          "Load 3 -"
+        ],
+        [
+          "#6 Outputs",
+          "DO4+ (12 V)",
+          "Load 4 +"
+        ],
+        [
+          "#6 Outputs",
+          "DO4-",
+          "Load 4 -"
+        ],
+        [
+          "#1, #2",
+          "",
+          "12 V DC supply"
+        ],
+        [
+          "#5",
+          "switch",
+          "USB POWER (PROGRAM) with USB connected"
+        ]
+      ],
+      "steps": [
+        "Track switch: one leg to #0 GND, the other to #0 D37.",
+        "Motor 1 to #4 M1, Motor 2 to #4 M2. If a motor turns the wrong way for forward, swap its two leads.",
+        "Each load: + to DOn+ (12 V), - to DOn-.",
+        "12 V DC supply to #1 and #2, #3 ON. With USB connected, keep #5 at USB POWER (PROGRAM)."
+      ],
+      "notes": [
+        "The DO outputs switch the - side: DOn+ carries 12 V, DOn- connects to ground when the output is on.",
+        "Without the 12 V supply, motors and loads stay off, but the runner's pin readback and the motor LEDs D23 and D22 still show what was commanded.",
+        "The motor LEDs are solid in forward and blink in reverse."
+      ]
+    },
+    {
+      "id": "sensors",
+      "title": "Wiring: range sensors",
+      "diagram": "sensors",
+      "intro": "Ultrasonic on #9, LIDAR on #13. Several tests unplug a sensor on purpose: unplug at the board connector, then plug back into the same pins.",
+      "caption": "Pin order matches the board silkscreen. Left edge, top to bottom: #9, #10, #11, #12, #13. Right edge: #6, #7, #8. #4, #1, #3 and #2 along the top, #0 and #5 along the bottom.",
+      "tableHead": [
+        "Connector",
+        "Pin",
+        "Connect to"
+      ],
+      "table": [
+        [
+          "#9 US",
+          "3.3V",
+          "Ultrasonic VCC"
+        ],
+        [
+          "#9 US",
+          "TRIG",
+          "Ultrasonic Trig"
+        ],
+        [
+          "#9 US",
+          "ECHO",
+          "Ultrasonic Echo"
+        ],
+        [
+          "#9 US",
+          "GND",
+          "Ultrasonic Gnd"
+        ],
+        [
+          "#13 LIDAR",
+          "3.3V",
+          "LIDAR VIN"
+        ],
+        [
+          "#13 LIDAR",
+          "SDA",
+          "LIDAR SDA"
+        ],
+        [
+          "#13 LIDAR",
+          "SCL",
+          "LIDAR SCL"
+        ]
+      ],
+      "steps": [
+        "Ultrasonic (RCWL-1601): VCC, Trig, Echo, Gnd to #9 3.3V, TRIG, ECHO, GND.",
+        "LIDAR (VL53L0X): VIN, SDA, SCL to #13 3.3V, SDA, SCL.",
+        "For unplug steps, pull the sensor's connector at the board, leaving its wires attached to the sensor."
+      ],
+      "notes": [
+        "Connector #13 has no ground pin in the connector map. Ground the LIDAR the way the course robot does.",
+        "Aim both sensors at a flat target square to the sensor. Measure from the sensor face."
+      ]
+    },
+    {
+      "id": "power12",
+      "title": "Wiring: competition power, 12 V DC",
+      "diagram": "power12",
+      "intro": "Competition robots run from the 12 V DC supply with no USB host. #1 powers the Teensy and logic, #2 the motors.",
+      "caption": "Pin order matches the board silkscreen. Left edge, top to bottom: #9, #10, #11, #12, #13. Right edge: #6, #7, #8. #4, #1, #3 and #2 along the top, #0 and #5 along the bottom.",
+      "tableHead": [
+        "Connector",
+        "Pin",
+        "Connect to"
+      ],
+      "table": [
+        [
+          "#1 12V",
+          "barrel jack",
+          "12 V DC supply, center positive"
+        ],
+        [
+          "#2 12V",
+          "- and +",
+          "12 V DC supply - and +"
+        ],
+        [
+          "#3",
+          "switch",
+          "ON"
+        ],
+        [
+          "#5",
+          "switch",
+          "EXT POWER (AUTONOMOUS RUN)"
+        ],
+        [
+          "Teensy USB",
+          "",
+          "Unplugged"
+        ]
+      ],
+      "steps": [
+        "Upload the sketch for the test over USB first, with #5 at USB POWER.",
+        "Unplug USB.",
+        "Set #5 to EXT POWER (AUTONOMOUS RUN).",
+        "Connect the 12 V DC supply to #1 (barrel jack) and #2 (- and +).",
+        "#3 ON to power up, OFF to cut power."
+      ],
+      "notes": [
+        "Never connect USB with #5 at EXT POWER: set #5 back to USB POWER (PROGRAM) before plugging USB in.",
+        "A power cut on the 12 V supply is #3 OFF, or switching the supply off mid-attempt for a slower brown-out."
       ]
     },
     {

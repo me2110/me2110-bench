@@ -74,6 +74,8 @@ A guide explains a bench setup used by one or more tests. It shows on the Setup 
 | `steps` | Numbered setup steps |
 | `notes` | Side notes: safety, alternatives, troubleshooting |
 
+Built-in diagrams: `pulsegen` (in `src/template.html`), and the driver board drawings in `src/board.js`: `bench` (the whole bench), `usb` (USB and #5), `power12` (12 V DC competition power), `inputs`, `outputs` and `sensors`. A board drawing is one call, `board({ on, usb, sw5, sw3, sd })`, that highlights connectors and names the device on each used pin. Pin order comes from the driver board connector map.
+
 Diagrams are drawn in the template, not in protocol files, so protocol text is always escaped and never becomes markup. To add one, add an entry to `DIAGRAMS` with a `label` (read by screen readers), a `wide` SVG and a `nar` SVG for screens under 600 px. `npm test` fails if a guide names a diagram that does not exist.
 
 ## Automated steps

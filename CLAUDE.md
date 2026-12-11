@@ -9,3 +9,4 @@
 - Automation: routines live in `src/auto.js`, the stand-in Teensy in `src/sim.js`, the firmware in `firmware/ME2110_Bench/`. A change to the firmware protocol changes all three. After any change, `node build.js`, `npm test`, then `python3 tests/e2e_sim.py` (and `FAST=0` for comparison fields).
 - The runner must never send a plain-text byte before the bench firmware's HELLO: other sketches never read Serial, and a stray byte blocks the library's telemetry commands.
 - The simulated Teensy mirrors the library's documented behavior. It is for rehearsal and tests, never a stand-in for a hardware result.
+- Wiring drawings: `src/board.js`, from the driver board connector map. Pin order and connector positions must match the board silkscreen. A test that changes wiring names a guide with a board drawing.
