@@ -487,7 +487,7 @@ const Auto = (() => {
     const mr = c.mark() - 1; await c.wait(1500);
     const re = cmds(mr).filter(x => first && x.key === first.key && x.val === first.val);
     c.sub(2, !!re.length, re.length ? "Held open: the sequence started again from zero" : "Held open: the opening move did not run again");
-    await c.step("With the track closed, cut power to the Teensy and restore it. Press Done once it is back.", { buttons: ["Done"] });
+    await c.step("With the track closed, turn #3 OFF, then ON again. Press Done once the Teensy is back.", { buttons: ["Done"] });
     const mb = c.mark(); await c.tm(); await c.wait(1500);
     // Commands made at power-up come before streaming starts, so read the first snapshots: their
     // time stamp is milliseconds since the Teensy started.

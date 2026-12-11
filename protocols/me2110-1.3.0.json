@@ -83,7 +83,7 @@
   "extras": [
     "Wiring: see Bench wiring: the whole board, under Guides below.",
     "Tape measure and a flat target about 20 × 20 cm",
-    "USB cable and the 12 V DC supply used at competition",
+    "USB cable (data only) and the 12 V DC supply, which powers the board on #2",
     "Card A: name-brand FAT32 microSD, 16 or 32 GB. Card B: the cheapest card available, FAT32. Card C: 64 GB or larger, left as exFAT.",
     "A fourth FAT32 card, freshly formatted, for the power-cut test",
     "Second Teensy and a spare driver board for the pulse generator, plus two jumper wires. See Pulse generator wiring below."
@@ -1080,15 +1080,15 @@
             "3.4 Close track, press switch 4, wait 2 s, three more presses, open track, close track. Board, timeline and Serial tab agree.",
             "3.5 Track closed, stream for 3 minutes.",
             "3.6 Add delay(2000); at the end of loop(), upload: new session, calls blocked warning, history kept. Remove it.",
-            "3.7 Re-upload while connected, unplug USB 5 s, power cycle: each starts a new session.",
+            "3.7 Re-upload while connected, unplug USB 5 s, and power cycle with #3 OFF then ON: each starts a new session.",
             "3.8 Save raw data: file has H 1 me2110=1.3.0, S frames with b= fields, sketch text.",
             "3.9 Disconnect, open the Serial Monitor: sketch text only.",
-            "3.10 Unplug USB, power from the 12 V DC supply, repeat 3.4 a to d by watching the bench."
+            "3.10 Unplug USB. The board stays on the 12 V supply. Repeat 3.4 a to d by watching the bench."
           ],
           "pass": [
             "Every v1.2.0 pass line holds",
             "Timeline grows without a break for 3 minutes and the power-on clock never resets",
-            "Behavior on the 12 V supply matches USB"
+            "Behavior with USB unplugged matches the run with USB"
           ],
           "rec": [
             {
@@ -1587,8 +1587,8 @@
             }
           ],
           "steps": [
-            "Power up, close the track, run 10 s, cut power with the track still closed.",
-            "Power up again, run 5 s, cut power.",
+            "#3 ON, close the track, run 10 s, then #3 OFF with the track still closed.",
+            "#3 ON again, run 5 s, #3 OFF.",
             "Open the earlier file in the sandbox. Check the later file's first #sd open line in a text editor."
           ],
           "pass": [
@@ -1667,7 +1667,7 @@
             "Close the track: the sequence starts on time.",
             "About 10 s in, flick the track open well under 1 s, then close it.",
             "Open and hold over 2 s, then close.",
-            "With the track closed, cut power and restore it (brown-out)."
+            "With the track closed, turn #3 OFF, then ON again (brown-out)."
           ],
           "pass": [
             "A flick stops outputs within about 20 ms and they resume",
@@ -1702,7 +1702,7 @@
           "min": 12,
           "why": "Matches B.12 with no host and logging on.",
           "steps": [
-            "Upload the four-machine sketch, then disconnect USB and switch to the 12 V supply. Card A in.",
+            "Upload the four-machine sketch, then unplug USB. The board runs on the 12 V supply. Card A in.",
             "Run B.12 steps 4.2 a to h by watching the bench.",
             "Power off, Open SD log in the sandbox."
           ],
@@ -1721,7 +1721,7 @@
           "min": 5,
           "why": "The 12 V supply may discharge more slowly than a pulled USB cable, so the Teensy sees a slower brown-out.",
           "steps": [
-            "Close the track, run 10 s, switch the 12 V supply off mid-attempt.",
+            "Close the track, run 10 s, then switch the 12 V supply itself off mid-attempt (a slower brown-out than #3).",
             "Power up again, run 5 s, power off.",
             "Check the trim line as in D.6."
           ],
@@ -1775,7 +1775,7 @@
       "title": "Bench firmware and the USB link",
       "intro": "Automated tests run against ME2110_Bench.ino on the robot's Teensy. The runner prompts each action, reads what the firmware reports, fills in the record fields and ticks the pass lines it can check. Results stay the tester's call: review, then mark Pass, Fail or Skip.",
       "steps": [
-        "Set #5 to USB POWER (PROGRAM). Connect the Teensy's USB to the computer.",
+        "Connect the 12 V DC supply to #2 and turn #3 ON, then connect the Teensy's USB to the computer. USB carries data only: the Teensy takes its power from #2.",
         "Install the library under test, then open firmware/ME2110_Bench/ME2110_Bench.ino from this repo and upload it to the robot's Teensy.",
         "Close the Arduino Serial Monitor. Only one program can hold the port.",
         "Open this page from the GitHub Pages site in Chrome or Edge. Web Serial does not work in other browsers or inside the copy published in Claude.",
@@ -1783,19 +1783,19 @@
         "Open an automated test and press Run automated steps. Follow the prompts. Stop ends the run and turns every output off."
       ],
       "notes": [
-        "The firmware makes no library call until the runner starts it, so the SD card check at power-up always shows in the log. Some tests restart the Teensy for a clean start: the link reconnects by itself.",
+        "The firmware makes no library call until the runner starts it, so the SD card check at power-up always shows in the log. Some tests restart the Teensy for a clean start: the link reconnects by itself. #3 OFF also restarts the Teensy: the link reconnects when #3 is back ON.",
         "The fast inputs setting in the bar tells which library build is running. none means the library has no ME2110_FAST_INPUTS option.",
         "Simulated Teensy, in the link bar, runs every automated test against a stand-in with a Simulated bench panel. Use it to rehearse a protocol before a bench session. Its results are not hardware results.",
         "Tests that need the Logic Sandbox (B.11, D.3 views, D.8) still need the port: press Disconnect here first."
       ],
       "diagram": "usb",
-      "caption": "The Teensy's USB port is at the bottom edge, beside #5. The SD card slot is at the other end of the Teensy."
+      "caption": "The Teensy's USB port is at the bottom edge. Its USB power trace is cut, so the board needs the 12 V supply on #2 and #3 ON even to upload. The SD card slot is at the other end of the Teensy."
     },
     {
       "id": "bench",
       "title": "Bench wiring: the whole board",
       "diagram": "bench",
-      "intro": "The full bench for a release test: every input, output and sensor on one driver board, the 12 V DC supply for motors and loads, and the Teensy on USB. Wire this once before Session 1. Each test opens a smaller drawing of only the connections it uses.",
+      "intro": "The full bench for a release test: every input, output and sensor on one driver board, the 12 V DC supply on #2 powering the whole board, and the Teensy on USB for data. Wire this once before Session 1. Each test opens a smaller drawing of only the connections it uses.",
       "caption": "Pin order matches the board silkscreen. Left edge, top to bottom: #9, #10, #11, #12, #13. Right edge: #6, #7, #8. #4, #1, #3 and #2 along the top, #0 and #5 along the bottom.",
       "tableHead": [
         "Connector",
@@ -1877,11 +1877,6 @@
           "#7 Encoder",
           "ENCA",
           "Encoder A"
-        ],
-        [
-          "#7 Encoder",
-          "3.3V",
-          "Encoder VCC"
         ],
         [
           "#8 SPI",
@@ -1974,39 +1969,39 @@
           "LIDAR SCL"
         ],
         [
-          "#1 12V",
-          "barrel jack",
-          "12 V DC supply, center positive"
+          "#11 A0/A1",
+          "GND",
+          "LIDAR GND (any GND works; #11 is the usual one)"
         ],
         [
           "#2 12V",
           "- and +",
-          "12 V DC supply - and +"
-        ],
-        [
-          "#5",
-          "switch",
-          "USB POWER (PROGRAM) while USB is connected"
+          "12 V DC supply. Powers the whole board, Teensy included."
         ],
         [
           "#3",
           "switch",
-          "ON to power the board"
+          "ON. OFF cuts power to everything, Teensy included."
+        ],
+        [
+          "Teensy USB",
+          "",
+          "Computer. Data only: the Teensy's USB power trace is cut."
         ]
       ],
       "steps": [
-        "Power off while wiring: #3 OFF, USB unplugged.",
-        "Wire the inputs: track switch on #0, encoder on #7, switches 4 to 7 on #8 with their other legs to #7 GND (manual Fig. 16), switches 8 and 9 on #11, pot on #12.",
+        "Power off while wiring: #3 OFF.",
+        "Wire the inputs: track switch on #0, encoder on #7 (GND, B, A; no VCC), switches 4 to 7 on #8 with their other legs to #7 GND (manual Fig. 16), switches 8 and 9 on #11, pot on #12.",
         "Wire the outputs: Motor 1 and Motor 2 on #4, a 12 V LED or small 12 V load on each of DO1 to DO4 on #6.",
-        "Plug in the ultrasonic on #9 and the LIDAR on #13.",
-        "Connect the 12 V DC supply to #1 (barrel jack) and #2 (- and +).",
-        "Set #5 to USB POWER (PROGRAM), connect the Teensy's USB to the computer, then #3 ON.",
+        "Plug in the ultrasonic on #9. LIDAR on #13 (3.3V, SDA, SCL), its GND to #11 GND.",
+        "Connect the 12 V DC supply to #2 (- and +).",
+        "Connect the Teensy's USB to the computer, then #3 ON.",
         "Check every connection against the table."
       ],
       "notes": [
         "Wire colors in the drawings: red is power, black is ground, gold is a signal, blue is USB.",
+        "The Teensy runs from #2 only. Its USB power trace is cut, so USB carries data and the Teensy is off whenever #3 is OFF.",
         "The DO outputs switch 12 V. An LED needs a resistor sized for 12 V, or use an LED module rated for 12 V.",
-        "Connector #13 has no ground pin in the connector map. Ground the LIDAR the way the course robot does.",
         "#10 IR is not used on the bench."
       ]
     },
@@ -2046,11 +2041,6 @@
           "#7 Encoder",
           "ENCA",
           "Encoder A"
-        ],
-        [
-          "#7 Encoder",
-          "3.3V",
-          "Encoder VCC"
         ],
         [
           "#8 SPI",
@@ -2110,7 +2100,7 @@
       ],
       "steps": [
         "Track switch: one leg to #0 GND, the other to #0 D37.",
-        "Encoder: GND, B, A and VCC to #7 GND, ENCB, ENCA and 3.3V.",
+        "Encoder: GND, B and A to #7 GND, ENCB and ENCA. #7 3.3V stays empty: the course encoder takes no VCC.",
         "Switches 4 to 7: one leg each to #8 SCK1, MOSI1, MISO1 and CS1, the other leg to #7 GND (#8 has no ground pin).",
         "Switches 8 and 9: one leg each to #11 A0 and A1, the other legs to #11 GND.",
         "Pot: the ends to #12 GND and 3.3V, the wiper to A2."
@@ -2124,7 +2114,7 @@
       "id": "outputs",
       "title": "Wiring: track and outputs",
       "diagram": "outputs",
-      "intro": "The track switch gates every output in competition mode. Motors on #4, loads on #6, power for both from the 12 V DC supply. The runner reads the output pins back, so the loads only need to be visible.",
+      "intro": "The track switch gates every output in competition mode. Motors on #4, loads on #6, all powered from the 12 V DC supply on #2. The runner reads the output pins back, so the loads only need to be visible.",
       "caption": "Pin order matches the board silkscreen. Left edge, top to bottom: #9, #10, #11, #12, #13. Right edge: #6, #7, #8. #4, #1, #3 and #2 along the top, #0 and #5 along the bottom.",
       "tableHead": [
         "Connector",
@@ -2193,26 +2183,26 @@
           "Load 4 -"
         ],
         [
-          "#1, #2",
-          "",
-          "12 V DC supply"
+          "#2 12V",
+          "- and +",
+          "12 V DC supply. Powers the whole board, Teensy included."
         ],
         [
-          "#5",
+          "#3",
           "switch",
-          "USB POWER (PROGRAM) with USB connected"
+          "ON. OFF cuts power to everything, Teensy included."
         ]
       ],
       "steps": [
         "Track switch: one leg to #0 GND, the other to #0 D37.",
         "Motor 1 to #4 M1, Motor 2 to #4 M2. If a motor turns the wrong way for forward, swap its two leads.",
         "Each load: + to DOn+ (12 V), - to DOn-.",
-        "12 V DC supply to #1 and #2, #3 ON. With USB connected, keep #5 at USB POWER (PROGRAM)."
+        "12 V DC supply to #2, #3 ON. The Teensy, motors and loads all run from it."
       ],
       "notes": [
         "The DO outputs switch the - side: DOn+ carries 12 V, DOn- connects to ground when the output is on.",
-        "Without the 12 V supply, motors and loads stay off, but the runner's pin readback and the motor LEDs D23 and D22 still show what was commanded.",
-        "The motor LEDs are solid in forward and blink in reverse."
+        "#3 OFF turns off the Teensy too, so the runner loses the connection until #3 is back ON and reconnects on its own.",
+        "The motor LEDs D23 and D22 are solid in forward and blink in reverse."
       ]
     },
     {
@@ -2261,15 +2251,19 @@
           "#13 LIDAR",
           "SCL",
           "LIDAR SCL"
+        ],
+        [
+          "#11 A0/A1",
+          "GND",
+          "LIDAR GND (any GND works; #11 is the usual one)"
         ]
       ],
       "steps": [
         "Ultrasonic (RCWL-1601): VCC, Trig, Echo, Gnd to #9 3.3V, TRIG, ECHO, GND.",
-        "LIDAR (VL53L0X): VIN, SDA, SCL to #13 3.3V, SDA, SCL.",
+        "LIDAR (VL53L0X): VIN, SDA, SCL to #13 3.3V, SDA, SCL. GND to #11 GND: #13 has no ground pin, and any GND works.",
         "For unplug steps, pull the sensor's connector at the board, leaving its wires attached to the sensor."
       ],
       "notes": [
-        "Connector #13 has no ground pin in the connector map. Ground the LIDAR the way the course robot does.",
         "Aim both sensors at a flat target square to the sensor. Measure from the sensor face."
       ]
     },
@@ -2277,7 +2271,7 @@
       "id": "power12",
       "title": "Wiring: competition power, 12 V DC",
       "diagram": "power12",
-      "intro": "Competition robots run from the 12 V DC supply with no USB host. #1 powers the Teensy and logic, #2 the motors.",
+      "intro": "Competition robots run from the 12 V DC supply on #2 with no USB host. #2 powers the whole board, Teensy included.",
       "caption": "Pin order matches the board silkscreen. Left edge, top to bottom: #9, #10, #11, #12, #13. Right edge: #6, #7, #8. #4, #1, #3 and #2 along the top, #0 and #5 along the bottom.",
       "tableHead": [
         "Connector",
@@ -2286,24 +2280,14 @@
       ],
       "table": [
         [
-          "#1 12V",
-          "barrel jack",
-          "12 V DC supply, center positive"
-        ],
-        [
           "#2 12V",
           "- and +",
-          "12 V DC supply - and +"
+          "12 V DC supply. Powers the whole board, Teensy included."
         ],
         [
           "#3",
           "switch",
-          "ON"
-        ],
-        [
-          "#5",
-          "switch",
-          "EXT POWER (AUTONOMOUS RUN)"
+          "ON. OFF cuts power to everything, Teensy included."
         ],
         [
           "Teensy USB",
@@ -2312,15 +2296,13 @@
         ]
       ],
       "steps": [
-        "Upload the sketch for the test over USB first, with #5 at USB POWER.",
-        "Unplug USB.",
-        "Set #5 to EXT POWER (AUTONOMOUS RUN).",
-        "Connect the 12 V DC supply to #1 (barrel jack) and #2 (- and +).",
-        "#3 ON to power up, OFF to cut power."
+        "With the supply on #2 and #3 ON, upload the sketch for the test over USB.",
+        "Unplug USB. The robot keeps running on the 12 V supply.",
+        "#3 OFF cuts power to everything. #3 ON powers up."
       ],
       "notes": [
-        "Never connect USB with #5 at EXT POWER: set #5 back to USB POWER (PROGRAM) before plugging USB in.",
-        "A power cut on the 12 V supply is #3 OFF, or switching the supply off mid-attempt for a slower brown-out."
+        "A power cut is #3 OFF, or switching the supply off mid-attempt for a slower brown-out.",
+        "USB never powers the Teensy on these boards: its USB power trace is cut."
       ]
     },
     {
@@ -2345,7 +2327,7 @@
       ],
       "steps": [
         "Seat the second Teensy in a spare driver board. Leave nothing else plugged into its #7 connector.",
-        "Set its #5 switch to USB POWER (PROGRAM) and connect USB. Upload sketches/Pulse_Generator/Pulse_Generator.ino.",
+        "Power its board from 12 V on #2 with #3 ON, connect USB, and upload sketches/Pulse_Generator/Pulse_Generator.ino.",
         "Pulse length: leave the generator #7 ENCB pin (Teensy pin 3) open for 10 ms pulses (D.4), or jumper ENCB to GND for 25 ms pulses (C.12). The LED blinks once for 10 ms or twice for 25 ms at power-up.",
         "On the robot, remove the input 4 switch: its wires in #8 SCK1 and #7 GND.",
         "Wire the generator #7 ENCA pin to the robot #8 SCK1 pin.",

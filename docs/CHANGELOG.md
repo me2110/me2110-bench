@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.1, December 11, 2026
+
+- Power as the course boards are built: the whole board, Teensy included, runs from the 12 V DC supply on #2. The Teensy's USB power trace is cut, so USB carries data only and #3 OFF turns the Teensy off. Every power cut is #3 OFF (or the supply itself for a slower brown-out). #1 and #5 are no longer part of any instruction.
+- LIDAR ground drawn to #11 GND (any GND works).
+- The course encoder takes no VCC: #7 3.3V stays empty.
+- Pulse generator drawing shows the 25 ms jumper.
+
 ## 0.4.0, December 10, 2026
 
 - Wiring diagrams on every test that needs wired connections. One drawing of the driver board, from the connector map, with the connectors a test uses highlighted and the device on each pin. On phones each drawing becomes a list of pin-to-device runs.

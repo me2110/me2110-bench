@@ -73,7 +73,7 @@ def act(pg, t):
     if t.startswith("Upload the bench firmware built with"): sim(pg,"b.card='fat'; s.prealloc=3000"); return "done"
     if "Pull the card out" in t: sim(pg,"s.pullCard()"); return "done"
     if "Tap the card partly out" in t: return "done"
-    if "cut power" in t: sim(pg,"s.power(false); setTimeout(()=>s.power(true),500)"); time.sleep(1.2); return "done"
+    if "cut power" in t or "#3 OFF" in t: sim(pg,"s.power(false); setTimeout(()=>s.power(true),500)"); time.sleep(1.2); return "done"
     if "Press Measure" in t: return "Measure"
     if t.endswith("?"): return "Yes"
     if "Waiting for" in t or "Logging. Waiting" in t: return "wait"

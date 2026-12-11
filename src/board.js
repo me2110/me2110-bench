@@ -32,7 +32,7 @@ function board(spec) {
   g += `<rect class="${spec.sw5 ? "cn on" : "cn"}" x="560" y="550" width="28" height="20" rx="4"/>${t(574, 542, "#5", spec.sw5 ? "t bdtxt" : "s bdtxt", "middle")}`;
   if (spec.sw5) lab += t(598, 566, "#5 at " + (spec.sw5 === "USB" ? "USB POWER (PROGRAM)" : "EXT POWER (AUTONOMOUS RUN)"), "t");
   // USB
-  if (spec.usb === "pc") { wires += `<path class="w-usb" d="M500 518 V 570 C 500 596, 520 600, 520 606"/>`; dev += `<rect class="dev" x="470" y="606" width="140" height="32" rx="6"/>${t(540, 627, "Computer, USB", "t", "middle")}`; }
+  if (spec.usb === "pc") { wires += `<path class="w-usb" d="M500 518 V 570 C 500 596, 520 600, 520 606"/>`; dev += `<rect class="dev" x="455" y="606" width="170" height="32" rx="6"/>${t(540, 627, "Computer, USB data", "t", "middle")}`; }
   if (spec.usb === "off") { wires += `<path class="w-usb off" d="M500 518 V 590"/>`; lab += t(512, 600, "USB unplugged", "t"); }
   // connectors
   for (const id of Object.keys(P)) {
@@ -102,7 +102,7 @@ function board(spec) {
     ny += 30;
   }
   const extra = [];
-  if (spec.usb === "pc") extra.push("USB: Teensy to the computer");
+  if (spec.usb === "pc") extra.push("USB: Teensy to the computer, data only");
   if (spec.usb === "off") extra.push("USB: unplugged");
   if (spec.sw5) extra.push("#5 at " + (spec.sw5 === "USB" ? "USB POWER (PROGRAM)" : "EXT POWER"));
   if (spec.sw3) extra.push("#3 " + spec.sw3);
@@ -117,21 +117,23 @@ const DEV = {
   track: { "0": [{ n: "Track switch", p: { GND: "", D37: "" } }] },
   motors: { "4a": [{ n: "Motor 1", p: { M1: "" } }], "4b": [{ n: "Motor 2", p: { M2: "" } }] },
   loads: { "6": [1, 2, 3, 4].map(i => ({ n: `Load ${i}, 12 V`, p: { [`DO${i}+ 12V`]: "+", [`DO${i}-`]: "-" } })) },
-  encoder: { "7": [{ n: "Encoder", p: { GND: "GND", ENCB: "B", ENCA: "A", "3.3V": "VCC" } }] },
+  encoder: { "7": [{ n: "Encoder", p: { GND: "GND", ENCB: "B", ENCA: "A" } }] },   // the course encoder takes no VCC
   spi: { "8": [4, 5, 6, 7].map((n, i) => ({ n: "Switch " + n, p: { [["SCK1", "MOSI1", "MISO1", "CS1"][i]]: "other leg: #7 GND" } })) },
   a01: { "11": [SW(8, "A0"), { n: "Switches 8, 9", p: { GND: "leg 2" } }, SW(9, "A1")] },
   pot: { "12": [{ n: "Potentiometer", p: { GND: "end", A2: "wiper", "3.3V": "end" } }] },
   us: { "9": [{ n: "Ultrasonic", p: { "3.3V": "VCC", TRIG: "Trig", ECHO: "Echo", GND: "Gnd" } }] },
   lidar: { "13": [{ n: "LIDAR VL53L0X", p: { "3.3V": "VIN", SDA: "SDA", SCL: "SCL" } }] },
-  // One supply box spans #1 and #2; #2's wires join it.
-  supply: { "1": [{ n: "12 V DC supply", box: [440, 230], p: { "12V": "+ (barrel)" } }], "2": [{ n: "12 V DC supply", join: true, p: { "-": "-", "+": "+" } }] }
+  lidarGnd: { "11": [{ n: "LIDAR ground wire", p: { GND: "GND" } }] },   // any ground works; #11 GND is the usual one
+  a01Lidar: { "11": [SW(8, "A0"), { n: "Sw 8, 9 legs; LIDAR", p: { GND: "GND" } }, SW(9, "A1")] },
+  // The board, Teensy included, runs from #2. The Teensy's USB power trace is cut: USB is data only.
+  supply: { "2": [{ n: "12 V DC supply", box: [562, 150], p: { "-": "-", "+": "+" } }] }
 };
 const merge = (...a) => Object.assign({}, ...a);
 Object.assign(DIAGRAMS, {
-  bench: board({ on: merge(DEV.track, DEV.motors, DEV.loads, DEV.encoder, DEV.spi, DEV.a01, DEV.pot, DEV.us, DEV.lidar, DEV.supply), usb: "pc", sw5: "USB", sw3: "ON" }),
-  usb: board({ on: {}, usb: "pc", sw5: "USB", sd: true }),
-  power12: board({ on: merge(DEV.supply), sw3: "ON", sw5: "EXT", usb: "off", sd: true }),
+  bench: board({ on: merge(DEV.track, DEV.motors, DEV.loads, DEV.encoder, DEV.spi, DEV.a01Lidar, DEV.pot, DEV.us, DEV.lidar, DEV.supply), usb: "pc", sw3: "ON" }),
+  usb: board({ on: merge(DEV.supply), usb: "pc", sw3: "ON", sd: true }),
+  power12: board({ on: merge(DEV.supply), sw3: "ON", usb: "off", sd: true }),
   inputs: board({ on: merge(DEV.track, DEV.encoder, DEV.spi, DEV.a01, DEV.pot) }),
-  outputs: board({ on: merge(DEV.track, DEV.motors, DEV.loads, DEV.supply), usb: "pc", sw5: "USB", sw3: "ON" }),
-  sensors: board({ on: merge(DEV.us, DEV.lidar) })
+  outputs: board({ on: merge(DEV.track, DEV.motors, DEV.loads, DEV.supply), usb: "pc", sw3: "ON" }),
+  sensors: board({ on: merge(DEV.us, DEV.lidar, DEV.lidarGnd) })
 });

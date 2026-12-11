@@ -10,3 +10,4 @@
 - The runner must never send a plain-text byte before the bench firmware's HELLO: other sketches never read Serial, and a stray byte blocks the library's telemetry commands.
 - The simulated Teensy mirrors the library's documented behavior. It is for rehearsal and tests, never a stand-in for a hardware result.
 - Wiring drawings: `src/board.js`, from the driver board connector map. Pin order and connector positions must match the board silkscreen. A test that changes wiring names a guide with a board drawing.
+- Course boards: the Teensy runs from #2 only (USB power trace cut, USB is data only), so a power cut is #3 OFF. The encoder takes no VCC. The LIDAR grounds to any GND, #11 by habit.

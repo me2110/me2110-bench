@@ -359,7 +359,7 @@ wide: `<svg class="wide" viewBox="0 0 760 460" role="img" aria-hidden="true">
 <text class="h bdtxt" x="36" y="98">Pulse generator</text><text class="s bdtxt" x="36" y="116">Second Teensy in a driver board</text>
 <rect class="ch" x="36" y="132" width="90" height="40" rx="5"/><text class="t bdtxt" x="81" y="157" text-anchor="middle">Teensy 4.1</text>
 <text class="t bdtxt" x="36" y="210">#7 Encoder</text>
-<text class="s bdtxt" x="36" y="256">Pulse_Generator.ino</text><text class="s bdtxt" x="36" y="274">#5 at USB POWER</text>
+<text class="s bdtxt" x="36" y="256">Pulse_Generator.ino</text><text class="s bdtxt" x="36" y="274">12 V on #2, #3 ON</text>
 <rect class="cn" x="220" y="150" width="26" height="90" rx="4"/>
 <text class="t bdtxt" x="212" y="166" text-anchor="end">GND</text><text class="s bdtxt" x="212" y="188" text-anchor="end">ENCB</text><text class="t bdtxt" x="212" y="210" text-anchor="end">ENCA</text><text class="s bdtxt" x="212" y="232" text-anchor="end">3.3V</text>
 <rect class="bd" x="330" y="70" width="270" height="230" rx="12"/>
@@ -377,17 +377,18 @@ wide: `<svg class="wide" viewBox="0 0 760 460" role="img" aria-hidden="true">
 <circle class="pin" cx="628" cy="212" r="6"/><circle class="pin" cx="628" cy="234" r="4"/><circle class="pin" cx="628" cy="256" r="4"/><circle class="pin" cx="628" cy="278" r="4"/>
 <text class="t" x="480" y="40" text-anchor="middle">Ground: #7 GND to #7 GND</text>
 <text class="t" x="485" y="352" text-anchor="middle">Signal: #7 ENCA (pin 2) to #8 SCK1 (input 4)</text>
+<text class="s" x="485" y="372" text-anchor="middle">25 ms pulses: jumper the generator's ENCB (pin 3) to its GND. Open: 10 ms.</text>
 <text class="t" x="150" y="376" text-anchor="middle">What the robot sees on input 4</text>
 <line class="ax" x1="76" y1="428" x2="250" y2="428"/>
 <path class="wv" d="M76 400 H102 V428 H108 V400 H196 V428 H202 V400 H250"/>
 <text class="s" x="70" y="404" text-anchor="end">3.3 V</text><text class="s" x="70" y="432" text-anchor="end">0 V</text>
-<text class="s" x="105" y="448" text-anchor="middle">10 ms closure</text><text class="s" x="152" y="420" text-anchor="middle">500 ms</text>
+<text class="s" x="105" y="448" text-anchor="middle">10 or 25 ms closure</text><text class="s" x="152" y="420" text-anchor="middle">500 ms</text>
 </svg>`,
 nar: `<svg class="nar" viewBox="0 0 360 620" role="img" aria-hidden="true">
 <rect class="bd" x="20" y="40" width="250" height="150" rx="12"/>
 <text class="h bdtxt" x="34" y="64">Pulse generator</text><text class="s bdtxt" x="34" y="82">Second Teensy in a driver board</text>
 <rect class="ch" x="34" y="96" width="90" height="36" rx="5"/><text class="t bdtxt" x="79" y="119" text-anchor="middle">Teensy 4.1</text>
-<text class="s bdtxt" x="34" y="160">#5 at USB POWER</text><text class="t bdtxt" x="34" y="178">#7 Encoder</text>
+<text class="s bdtxt" x="34" y="160">12 V on #2, #3 ON</text><text class="t bdtxt" x="34" y="178">#7 Encoder</text>
 <rect class="cn" x="270" y="58" width="24" height="90" rx="4"/>
 <text class="t bdtxt" x="262" y="74" text-anchor="end">GND</text><text class="s bdtxt" x="262" y="96" text-anchor="end">ENCB</text><text class="t bdtxt" x="262" y="118" text-anchor="end">ENCA</text><text class="s bdtxt" x="262" y="140" text-anchor="end">3.3V</text>
 <rect class="bd" x="20" y="250" width="250" height="220" rx="12"/>
@@ -404,11 +405,12 @@ nar: `<svg class="nar" viewBox="0 0 360 620" role="img" aria-hidden="true">
 <circle class="pin" cx="296" cy="380" r="6"/><circle class="pin" cx="296" cy="402" r="4"/><circle class="pin" cx="296" cy="424" r="4"/><circle class="pin" cx="296" cy="446" r="4"/>
 <text class="t" x="150" y="214" text-anchor="middle">Ground: #7 GND to #7 GND</text>
 <text class="t" x="20" y="506">Signal: #7 ENCA to #8 SCK1</text>
+<text class="s" x="20" y="524">25 ms: generator ENCB jumpered to its GND</text>
 <text class="t" x="20" y="540">What the robot sees on input 4</text>
 <line class="ax" x1="64" y1="588" x2="340" y2="588"/>
 <path class="wv" d="M64 560 H120 V588 H126 V560 H260 V588 H266 V560 H340"/>
 <text class="s" x="58" y="564" text-anchor="end">3.3 V</text><text class="s" x="58" y="592" text-anchor="end">0 V</text>
-<text class="s" x="123" y="608" text-anchor="middle">10 ms</text><text class="s" x="193" y="578" text-anchor="middle">500 ms</text>
+<text class="s" x="123" y="608" text-anchor="middle">10 or 25 ms</text><text class="s" x="193" y="578" text-anchor="middle">500 ms</text>
 </svg>` }
 
 };

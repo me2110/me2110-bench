@@ -21,7 +21,8 @@
 //                          switches on #8 take ground from #7.
 //   These are the same two places the input 4 switch was wired.
 // Generator Teensy seated in a driver board: pin 2 is ENCA on that board's connector #7
-// (top to bottom: GND, ENCB, ENCA, 3.3V). Set its #5 switch to USB POWER. Any other reachable
+// (top to bottom: GND, ENCB, ENCA, 3.3V). Power that board from 12 V on its #2 with #3 ON: the
+// course boards take the Teensy's power from #2, and USB carries data only. Any other reachable
 // pin works too: change PULSE_PIN. Avoid pin 13 on an Uno (the bootloader blinks it).
 //
 // Starts 5 s after power-up, which leaves time to close the track. The LED blinks once for
