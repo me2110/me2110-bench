@@ -1,6 +1,6 @@
 // ME2110_Bench.ino
 // Bench firmware for me2110 library release tests. Upload it to the robot's Teensy, then run the
-// tests from the me2110 bench runner (https://me2110.github.io/me2110-bench/). The runner switches
+// tests from the me2110 bench runner (https://me2110.martinjacobson.com/me2110-bench/). The runner switches
 // modes over USB serial, prompts for each action, and checks what this sketch reports.
 // Needs the me2110 library under test (v1.3.0 or later).
 //

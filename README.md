@@ -4,7 +4,7 @@ A step-by-step runner for hardware bench tests of the `me2110` Teensy library. E
 
 Most tests run automated over USB. With `firmware/ME2110_Bench/ME2110_Bench.ino` on the robot's Teensy, the runner prompts each action (close the track, tap switch 4, place the target at 50 cm), checks what the firmware reports, fills in the record fields and ticks the pass lines it can check. Tests on generated sketches read the library's own telemetry. SD card values come straight from the RUN files. The tester still marks each result.
 
-Live page: https://me2110.github.io/me2110-bench/
+Live page: https://me2110.martinjacobson.com/me2110-bench/
 
 ## Running a bench test
 
