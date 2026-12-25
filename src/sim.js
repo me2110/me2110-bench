@@ -137,6 +137,9 @@ class Sim {
       case "ENC": { const c = this.bench.enc - this.encRef; if (c !== this.lastEncRep && now - this.lastN >= 100) { this.lastEncRep = c; this.lastN = now; this.say(`N ${c} ${this.encDir || 0}`); } break; }
       case "US": if (now - this.lastSens >= 100) { this.lastSens = now; this.say(`U ${now} ${this.usVal()} ${fast ? 40 : Math.round(this.passMs() * 1000)}`); } break;
       case "LIDAR": if (now - this.lastSens >= 100) { this.lastSens = now; this.say(`L ${now} ${this.lidarVal()} ${fast ? 60 : 33000}`); } break;
+      case "NEW":   // library v1.3.0: one new ultrasonic reading per 60 ms, one LIDAR reading per 33 ms, misses included
+        if (now - (this.lastG || 0) >= 1000) { this.lastG = now; this.say(`G ${now} 16 ${this.usVal() < 0 ? 16 : 0} 30 ${this.lidarVal() < 0 ? 30 : 0}`); }
+        break;
       case "OUT": case "GATE": case "TM": case "FALLBACK":
         if (f.compLoop) this.comp(true);
         if (f.mode === "FALLBACK") for (let i = 4; i <= 9; i++) { const v = this.readButton(i); if (v !== this.btnLast[i]) { this.btnLast[i] = v; this.say(`E ${now} ${i} ${v}`); } }

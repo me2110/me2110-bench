@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.1, December 2026
+
+- New test C.18, New-reading checks: `ultrasonicReady()` and `lidarReady()` report each measurement once, misses included, at about 16 and 30 per second. No existing test changed.
+- Bench firmware: MODE NEW and the G report. It needs a v1.3.0 library that has the two checks.
+
 ## 0.5.0, December 11, 2026
 
 - Every file the protocol needs is downloadable from the runner. The bench firmware and the pulse generator are embedded in the page (Download and Copy). The library ZIP, the four library examples and the Logic Sandbox and State Builder sites are linked.

@@ -27,6 +27,7 @@ const Auto = (() => {
       case "O": return { k, t: +p[1], m1: p[2], m2: p[3], l1: +p[4], l2: +p[5], d: (p[6] || "0000").split("").map(Number) };
       case "S": return { k, t: +p[1], pot: +p[2], enc: +p[3] };
       case "U": case "L": return { k, t: +p[1], v: +p[2], us: +p[3] };
+      case "G": return { k, t: +p[1], us: +p[2], usMiss: +p[3], li: +p[4], liMiss: +p[5] };
       case "C": return { k, p: +p[1], e: +p[2] };
       case "N": return { k, c: +p[1], d: +p[2] };
       case "P": return { k, n: +p[1] };
@@ -38,7 +39,7 @@ const Auto = (() => {
   function onLine(l) {
     const m = parse(l); m.seq = ++st.seq; m.at = Date.now();
     st.msgs.push(m); if (st.msgs.length > 6000) st.msgs.splice(0, 3000);
-    if (m.k !== "tS" && m.k !== "P" && m.k !== "S" && m.k !== "U" && m.k !== "L" && m.k !== "O" && m.k !== "HELLO") { st.lines.push(l.replace(RS, "␞")); if (st.lines.length > 60) st.lines.shift(); }
+    if (m.k !== "tS" && m.k !== "P" && m.k !== "S" && m.k !== "U" && m.k !== "L" && m.k !== "O" && m.k !== "G" && m.k !== "HELLO") { st.lines.push(l.replace(RS, "␞")); if (st.lines.length > 60) st.lines.shift(); }
     for (const w of st.waiters.slice()) if (w.pred(m)) { st.waiters.splice(st.waiters.indexOf(w), 1); clearTimeout(w.timer); w.resolve(m); }
     if (run) run.tickLive();
     if (m.k === "HELLO" || m.k === "tH") renderBar();
@@ -376,6 +377,31 @@ const Auto = (() => {
     c.sub(1, !!u && !!l, `Ultrasonic ${u ? u.v : "none"} cm, LIDAR ${l ? l.v : "none"} mm`);
     c.sub(2, ps >= 10000, `${ps} passes/s`);
     await c.ok("SENS 0 0"); await c.ok("DEB 0");
+  } },
+  fresh: { needs: "bench", run: async c => {
+    if (c.fast === "0") throw new Error("This test needs the default build, ME2110_FAST_INPUTS 1. With 0 every read makes its own measurement and both checks are always true.");
+    await c.mode("NEW");
+    const live = () => { const g = c.last("G"); return g ? `New readings per second: ultrasonic ${g.us}, LIDAR ${g.li}` : "Waiting for the first second"; };
+    // counts over whole seconds; the first line after a step can straddle the change, so it is dropped
+    const rates = async () => {
+      const m = c.mark(), g = (await c.collect("G", 5300, live)).slice(1), n = g.length || 1, avg = k => +(g.reduce((s, x) => s + x[k], 0) / n).toFixed(1);
+      return { n: g.length, us: avg("us"), usMiss: avg("usMiss"), li: avg("li"), liMiss: avg("liMiss"), ps: med(c.since(m, "P").map(x => x.n)) };
+    };
+    await c.step("Place one flat target 50 cm from both sensors, square to them. Press Read when it is steady.", { buttons: ["Read"], live });
+    const a = await rates(); c.rec("us", a.us); c.rec("li", a.li); c.rec("ps", a.ps);
+    c.sub(0, a.n >= 3 && c.inLimit("us") && c.inLimit("li"), `New readings per second: ultrasonic ${a.us}, LIDAR ${a.li}`);
+    c.sub(1, a.ps >= 10000, `${a.ps} passes/s`);
+    await c.step("Unplug the ultrasonic connector, then press Read.", { buttons: ["Read"] });
+    const u = await rates(); c.rec("usm", u.usMiss);
+    c.sub(2, c.inLimit("usm") && u.usMiss === u.us, `Ultrasonic unplugged: ${u.usMiss} misses/s, ${u.us} new readings/s`);
+    await c.step("Plug the ultrasonic back in.", { buttons: ["Done"] });
+    await c.step("Unplug the LIDAR connector, then press Read.", { buttons: ["Read"] });
+    const l = await rates(); c.rec("lim", l.liMiss);
+    c.sub(3, c.inLimit("lim") && l.liMiss === l.li, `LIDAR unplugged: ${l.liMiss} misses/s, ${l.li} new readings/s`);
+    await c.step("Plug the LIDAR back in.", { buttons: ["Done"] });
+    await c.wait(1500);
+    const b = await rates();
+    c.sub(4, b.usMiss <= 1 && b.liMiss <= 1 && b.us >= 14 && b.li >= 20, `Both plugged in: ultrasonic ${b.us}/s, LIDAR ${b.li}/s, misses ${b.usMiss} and ${b.liMiss} per second`);
   } },
   range: { needs: "bench", run: async (c, p) => {
     const us = p.sensor === "US", K = us ? "U" : "L", unit = us ? "cm" : "mm", name = us ? "ultrasonic" : "LIDAR";
