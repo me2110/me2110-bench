@@ -22,7 +22,7 @@
 //   START                     -> first library call (SD card check), then READY
 //   HB                        heartbeat, keeps runner-commanded outputs on
 //   RESTART                   outputs off, restart the Teensy
-//   MODE <name>               IDLE IN COUNT RESYNC ENC US LIDAR OUT GATE FALLBACK TM  -> OK MODE <name>
+//   MODE <name>               IDLE IN COUNT RESYNC ENC US LIDAR OUT GATE FALLBACK TM NEW  -> OK MODE <name>
 //   DEB <ms>                  robot.debounceInputs(ms)
 //   SLOW <ms>                 delay() added to every pass, to imitate a slow loop()
 //   PIN <n>                   input for COUNT and RESYNC (1 to 9)
@@ -45,6 +45,8 @@
 //   S <t> <pot> <enc>         IN: every 100 ms
 //   U <t> <cm> <us>           ultrasonic reading and how long readUltrasonic() took
 //   L <t> <mm> <us>           LIDAR reading and how long readLIDAR() took
+//   G <t> <us> <us misses> <lidar> <lidar misses>   NEW: how many times ultrasonicReady() and
+//                             lidarReady() were true in the last second, and how many read -1
 //   C <presses> <edges>       COUNT: presses from readButton(PIN), raw edges by interrupt
 //   N <count> <dir>           ENC: encoder count changed (at most 10 per second)
 //   P <passes>                passes of loop() in the last second
@@ -64,8 +66,8 @@ me2110 robot(1);
 #define ME2110_SDLOG 0
 #endif
 
-enum Mode { M_IDLE, M_IN, M_COUNT, M_RESYNC, M_ENC, M_US, M_LIDAR, M_OUT, M_GATE, M_FALLBACK, M_TM };
-const char *MODE_NAMES[] = { "IDLE", "IN", "COUNT", "RESYNC", "ENC", "US", "LIDAR", "OUT", "GATE", "FALLBACK", "TM" };
+enum Mode { M_IDLE, M_IN, M_COUNT, M_RESYNC, M_ENC, M_US, M_LIDAR, M_OUT, M_GATE, M_FALLBACK, M_TM, M_NEW };
+const char *MODE_NAMES[] = { "IDLE", "IN", "COUNT", "RESYNC", "ENC", "US", "LIDAR", "OUT", "GATE", "FALLBACK", "TM", "NEW" };
 Mode mode = M_IDLE;
 
 bool started = false, telOn = false;
@@ -88,6 +90,8 @@ int presses = 0, lastPressState = 0;
 volatile unsigned long edges = 0;
 int lastReportedPresses = -1; unsigned long lastReportedEdges = 0xffffffff;
 bool encAttached = false;
+int newUs = 0, missUs = 0, newLidar = 0, missLidar = 0;
+unsigned long lastNew = 0;
 IntervalTimer hog[4];
 int hogN = 0;
 
@@ -146,6 +150,7 @@ void setMode(Mode m) {
   lastRaw = -1; lastTrack = -1; lastOut[0] = 0; lastEnc = 0x7fffffff;
   presses = 0; edges = 0; lastPressState = 0; lastReportedPresses = -1; lastReportedEdges = 0xffffffff;
   pump = false;
+  newUs = missUs = newLidar = missLidar = 0; lastNew = millis();
   if (m == M_COUNT && pinSel >= 1 && pinSel <= 9) attachInterrupt(digitalPinToInterrupt(BTN_PIN[pinSel]), edgeISR, FALLING);
   if (m == M_ENC && !encAttached) {
     attachInterrupt(digitalPinToInterrupt(2), encHandler, CHANGE);
@@ -183,7 +188,7 @@ void command(char *c) {
   if (c2) v2 = atoi(c2);
   if (d) v3 = atoi(d);
   if (!strcmp(a, "MODE") && b) {
-    for (int i = 0; i <= M_TM; i++) if (!strcmp(b, MODE_NAMES[i])) { setMode((Mode)i); return; }
+    for (int i = 0; i <= M_NEW; i++) if (!strcmp(b, MODE_NAMES[i])) { setMode((Mode)i); return; }
     say("ERR mode");
   }
   else if (!strcmp(a, "DEB")) { robot.debounceInputs(v1); say("OK DEB"); }
@@ -268,6 +273,15 @@ void loop() {
       static unsigned long lu = 0; if (now - lu >= 100) { lu = now; Serial.printf("U %lu %d %lu\n", now, cm, dt); } break; }
     case M_LIDAR: { unsigned long t0 = micros(); int mm = robot.readLIDAR(); unsigned long dt = micros() - t0;
       static unsigned long ll = 0; if (now - ll >= 100) { ll = now; Serial.printf("L %lu %d %lu\n", now, mm, dt); } break; }
+    case M_NEW:   // the checks alone keep both sensors measuring; read only when one is new
+      if (robot.ultrasonicReady()) { newUs++; if (robot.readUltrasonic() < 0) missUs++; }
+      if (robot.lidarReady()) { newLidar++; if (robot.readLIDAR() < 0) missLidar++; }
+      if (now - lastNew >= 1000) {
+        lastNew = now;
+        Serial.printf("G %lu %d %d %d %d\n", now, newUs, missUs, newLidar, missLidar);
+        newUs = missUs = newLidar = missLidar = 0;
+      }
+      break;
     case M_OUT:
     case M_GATE:
     case M_TM:

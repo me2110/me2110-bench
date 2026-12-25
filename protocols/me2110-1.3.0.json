@@ -716,6 +716,65 @@
           "guides": [
             "outputs"
           ]
+        },
+        {
+          "id": "C.18",
+          "title": "New-reading checks",
+          "min": 6,
+          "why": "ultrasonicReady() and lidarReady() are true once per new measurement, a miss included. Generated sketches with smoothing and the Task 2 sketch average readings and count missed echoes with them.",
+          "steps": [
+            "Run automated steps. One flat target 50 cm from both sensors when prompted. The runner counts new readings per second.",
+            "Unplug the ultrasonic, then plug it back in, when prompted.",
+            "Unplug the LIDAR, then plug it back in, when prompted."
+          ],
+          "pass": [
+            "Each new reading is reported once: about 16 per second ultrasonic, about 30 per second LIDAR",
+            "passes/s stays above 10,000",
+            "Ultrasonic unplugged: every report is a miss, at the same rate",
+            "LIDAR unplugged: every report is a miss, at about the same rate",
+            "Both recover when plugged back in"
+          ],
+          "rec": [
+            {
+              "k": "us",
+              "l": "Ultrasonic new readings",
+              "u": "/s",
+              "min": 14,
+              "max": 18
+            },
+            {
+              "k": "li",
+              "l": "LIDAR new readings",
+              "u": "/s",
+              "min": 20,
+              "max": 35
+            },
+            {
+              "k": "ps",
+              "l": "passes/s",
+              "u": "/s"
+            },
+            {
+              "k": "usm",
+              "l": "Ultrasonic misses, unplugged",
+              "u": "/s",
+              "min": 14,
+              "max": 18
+            },
+            {
+              "k": "lim",
+              "l": "LIDAR misses, unplugged",
+              "u": "/s",
+              "min": 20,
+              "max": 35
+            }
+          ],
+          "auto": {
+            "r": "fresh"
+          },
+          "guides": [
+            "sensors"
+          ]
         }
       ]
     },
