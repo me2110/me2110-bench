@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.2, December 2026
+
+- New test C.19, Library calls from an interrupt: a 1 kHz timer calls the library while telemetry streams. Every telemetry line must arrive whole, and every output change must be reported. A watched number sends at most one event per 20 ms and its last value always follows. A watched bool sends every change.
+- Bench firmware: MODE ISR, the ISR command and the I report. Upload it again before running C.19.
+- D.5: the log growth line no longer points to unthrottled watches, which the library now limits. Existing test ids and record fields did not change.
+
 ## 0.5.1, December 2026
 
 - New test C.18, New-reading checks: `ultrasonicReady()` and `lidarReady()` report each measurement once, misses included, at about 16 and 30 per second. No existing test changed.

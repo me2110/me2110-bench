@@ -68,7 +68,8 @@ class Sim {
       case "COMPLOOP": f.compLoop = !!v1; this.say("OK COMPLOOP"); break;
       case "PUMP": f.pump = !!v1; this.say("OK PUMP"); break;
       case "R": this.say("R " + f.pin + " " + this.raw(f.pin)); break;
-      case "TEL": f.tel = !!v1; this.say("OK TEL"); break;
+      case "ISR": this.isr(!!v1); this.say("OK ISR"); break;
+      case "TEL": f.tel = !!v1; if (!v1) f.streaming = false; this.say("OK TEL"); break;
       default: this.say("ERR unknown");
     }
   }
@@ -84,10 +85,32 @@ class Sim {
   updateGate() { const f = this.f, t = this.bench.track; if (!f.comp) return; if (t !== f.gateCand) { f.gateCand = t; f.gateSince = this.now(); } if (!!f.gateCand !== f.gate && this.now() - f.gateSince >= 20) f.gate = !!f.gateCand; }
   setMode(m) {
     const f = this.f;
-    if (["OUT", "GATE", "FALLBACK", "TM"].includes(f.mode)) { f.ms = [0, 0, 0]; f.d = [0, 0, 0, 0, 0]; f.live = false; }
-    f.mode = m; this.btnLast = []; this.lastO = ""; this.lastT = -1; this.lastW = -1; this.cnt = { presses: 0, edges: 0, last: 0, lastRep: "" }; f.pump = false;
+    if (["OUT", "GATE", "FALLBACK", "TM", "ISR"].includes(f.mode)) { this.isr(false); f.ms = [0, 0, 0]; f.d = [0, 0, 0, 0, 0]; f.live = false; }
+    f.mode = m; if (m === "ISR" && !f.isr) f.isr = { on: false, ticks: 0, sent: 0, sentAt: 0, flag: 0 };
+    this.btnLast = []; this.lastO = ""; this.lastT = -1; this.lastW = -1; this.cnt = { presses: 0, edges: 0, last: 0, lastRep: "" }; f.pump = false;
     if (m === "FALLBACK") { f.hog = f.timerRunning ? 3 : 4; this.say("TM " + f.hog); }
     this.say("OK MODE " + m);
+  }
+  // ISR mode: a 1 kHz interrupt calls the library and switches DO1 every 200 ms, while loop() changes
+  // a watched counter on every pass and a watched bool every 10 ms.
+  isr(on) {
+    const f = this.f, q = f.isr, now = this.now(); if (!q || q.on === on) return;
+    if (on) { Object.assign(q, { on, flips: 0, switches: 0, t0: now }); f.live = true; return; }
+    this.isrStep(now); q.on = false; f.live = false;
+    if (f.d[1]) this.isrDo1(now);
+    this.say(`I ${now} ${q.ticks} ${q.flips} ${q.switches} ${(now - q.t0) * 2}`);
+  }
+  isrDo1(now) { const f = this.f; f.d[1] = f.d[1] ? 0 : 1; f.isr.switches++; this.say(`O ${now} ${this.outputs()}`); this.ev(now, "o1=" + f.d[1]); }
+  ev(t, s) { if (this.f.streaming) this.say(`\x1eE ${t} ${s}`); }
+  isrStep(now) {
+    const q = this.f.isr;
+    if (q.on) {
+      q.ticks += 250;
+      while (now - q.t0 >= (q.flips + 1) * 10) { q.flips++; q.flag ^= 1; this.ev(now, `w1=${q.flag ^ 1}>${q.flag}`); }
+      while (now - q.t0 >= (q.switches + 1) * 200) this.isrDo1(now);
+    }
+    // library: a changing number sends at most one event per 20 ms, and the latest value follows
+    if (q.ticks !== q.sent && now - q.sentAt >= 20) { this.ev(now, `w0=${q.sent}>${q.ticks}`); q.sent = q.ticks; q.sentAt = now; }
   }
   outputs() {
     const f = this.f, on = f.gate, mc = n => !on || !f.ms[n] ? "0" : f.md[n] === 2 ? "R" : "F";
@@ -108,7 +131,7 @@ class Sim {
     const now = this.now(), f = this.f;
     if (this.sketch === "timeline") return this.tlStep(now);
     if (!f.started) { if (this.attached && now - this.lastHello >= 500) { this.lastHello = now; this.hello(); } return; }
-    if (f.live && now - f.lastCmd > 600) { f.ms = [0, 0, 0]; f.d = [0, 0, 0, 0, 0]; f.live = false; this.say("WD"); }
+    if (f.live && now - f.lastCmd > 600) { f.ms = [0, 0, 0]; f.d = [0, 0, 0, 0, 0]; this.isr(false); f.live = false; this.say("WD"); }
     if (f.comp && (f.timerRunning || f.pump)) this.updateGate();
     const pm = this.passMs();
     if (now - this.lastRead < pm && pm > 1) return;   // a slow pass is still running
@@ -140,6 +163,7 @@ class Sim {
       case "NEW":   // library v1.3.0: one new ultrasonic reading per 60 ms, one LIDAR reading per 33 ms, misses included
         if (now - (this.lastG || 0) >= 1000) { this.lastG = now; this.say(`G ${now} 16 ${this.usVal() < 0 ? 16 : 0} 30 ${this.lidarVal() < 0 ? 30 : 0}`); }
         break;
+      case "ISR": this.isrStep(now); this.tmStream(now); break;
       case "OUT": case "GATE": case "TM": case "FALLBACK":
         if (f.compLoop) this.comp(true);
         if (f.mode === "FALLBACK") for (let i = 4; i <= 9; i++) { const v = this.readButton(i); if (v !== this.btnLast[i]) { this.btnLast[i] = v; this.say(`E ${now} ${i} ${v}`); } }
@@ -171,14 +195,14 @@ class Sim {
     if (c[1] === "S") { this.f.streaming = true; this.lastSnap = 0; }
     if (c[1] === "X") this.f.streaming = false;
   }
-  tmHelloOut() { this.say(this.sketch === "timeline" ? "\x1eH 1 me2110=1.3.0 built=Dec 10 2026 09:00:00 w=matchClock:u" : "\x1eH 1 me2110=1.3.0 built=Dec 10 2026 09:00:00 w="); }
+  tmHelloOut() { this.say(this.sketch === "timeline" ? "\x1eH 1 me2110=1.3.0 built=Dec 10 2026 09:00:00 w=matchClock:u" : "\x1eH 1 me2110=1.3.0 built=Dec 10 2026 09:00:00 w=" + (this.f.isr ? "ticks:u,flag:b" : "")); }
   tmStream(now) {
     const f = this.f; if (!f.streaming) return;
     if (now - (this.lastSnap || 0) < 50) return;
     const gap = this.stall ? this.stall : 1; this.stall = 0; this.lastSnap = now;
     const o = this.outputs().split(" ");
     const m = n => o[n - 1] === "F" ? "1," + f.ms[n] : o[n - 1] === "R" ? "2," + f.ms[n] : "1,0";
-    this.say(`\x1eS ${now} c=${f.comp ? 1 : 0} g=${f.gate ? 1 : 0} tr=${this.bench.track} o=${f.d.slice(1).join(",")} m1=${m(1)} m2=${m(2)} b=${this.bench.track},-,-,${this.bench.sw[4]},-,-,-,-,- u=- l=- p=${this.bench.pot} e=0,0 w=${this.tl ? this.tl.clock : ""} a=${gap} d=0`);
+    this.say(`\x1eS ${now} c=${f.comp ? 1 : 0} g=${f.gate ? 1 : 0} tr=${this.bench.track} o=${f.d.slice(1).join(",")} m1=${m(1)} m2=${m(2)} b=${this.bench.track},-,-,${this.bench.sw[4]},-,-,-,-,- u=- l=- p=${this.bench.pot} e=0,0 w=${this.tl ? this.tl.clock : f.isr ? f.isr.sent + "," + f.isr.flag : ""} a=${gap} d=0`);
   }
   // A generated Timeline sketch (State Builder robustness fix): a 1 s hold before the track counts
   // as open, then every block resets and the match clock restarts.

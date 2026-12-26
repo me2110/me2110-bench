@@ -22,7 +22,7 @@
 //   START                     -> first library call (SD card check), then READY
 //   HB                        heartbeat, keeps runner-commanded outputs on
 //   RESTART                   outputs off, restart the Teensy
-//   MODE <name>               IDLE IN COUNT RESYNC ENC US LIDAR OUT GATE FALLBACK TM NEW  -> OK MODE <name>
+//   MODE <name>               IDLE IN COUNT RESYNC ENC US LIDAR OUT GATE FALLBACK TM NEW ISR  -> OK MODE <name>
 //   DEB <ms>                  robot.debounceInputs(ms)
 //   SLOW <ms>                 delay() added to every pass, to imitate a slow loop()
 //   PIN <n>                   input for COUNT and RESYNC (1 to 9)
@@ -34,6 +34,8 @@
 //   COMPLOOP <0|1>            also call competitionMode(true) on every pass (repeat-call check)
 //   PUMP <0|1>                FALLBACK: call moveMotor() on every pass (services the fallback gate)
 //   R                         RESYNC: one robot.readButton(PIN) now -> R <pin> <value>
+//   ISR <0|1>                 ISR: start or stop a 1 kHz timer interrupt that calls the library and
+//                             switches DO1 every 200 ms. Stopping it sends the I report.
 //   TEL <0|1>                 robot.telemetry(); then the runner can ask the library to stream
 //
 // Reports (t = millis()):
@@ -47,6 +49,9 @@
 //   L <t> <mm> <us>           LIDAR reading and how long readLIDAR() took
 //   G <t> <us> <us misses> <lidar> <lidar misses>   NEW: how many times ultrasonicReady() and
 //                             lidarReady() were true in the last second, and how many read -1
+//   I <t> <ticks> <flips> <switches> <calls>   ISR stopped: last value of the watched counter,
+//                             changes of the watched bool, changes of DO1, library calls made
+//                             from the interrupt
 //   C <presses> <edges>       COUNT: presses from readButton(PIN), raw edges by interrupt
 //   N <count> <dir>           ENC: encoder count changed (at most 10 per second)
 //   P <passes>                passes of loop() in the last second
@@ -66,8 +71,8 @@ me2110 robot(1);
 #define ME2110_SDLOG 0
 #endif
 
-enum Mode { M_IDLE, M_IN, M_COUNT, M_RESYNC, M_ENC, M_US, M_LIDAR, M_OUT, M_GATE, M_FALLBACK, M_TM, M_NEW };
-const char *MODE_NAMES[] = { "IDLE", "IN", "COUNT", "RESYNC", "ENC", "US", "LIDAR", "OUT", "GATE", "FALLBACK", "TM", "NEW" };
+enum Mode { M_IDLE, M_IN, M_COUNT, M_RESYNC, M_ENC, M_US, M_LIDAR, M_OUT, M_GATE, M_FALLBACK, M_TM, M_NEW, M_ISR };
+const char *MODE_NAMES[] = { "IDLE", "IN", "COUNT", "RESYNC", "ENC", "US", "LIDAR", "OUT", "GATE", "FALLBACK", "TM", "NEW", "ISR" };
 Mode mode = M_IDLE;
 
 bool started = false, telOn = false;
@@ -94,6 +99,12 @@ int newUs = 0, missUs = 0, newLidar = 0, missLidar = 0;
 unsigned long lastNew = 0;
 IntervalTimer hog[4];
 int hogN = 0;
+IntervalTimer isrTimer;
+bool isrOn = false;
+unsigned long ticks = 0, flips = 0, lastFlip = 0;   // ticks and flag are watched in ISR mode
+bool flag = false;
+volatile unsigned long isrCalls = 0, isrSwitches = 0;
+volatile int isrDo1 = 0, isrMs = 0;
 
 // Teensy pins, for raw reads and output readback (see me2110.cpp)
 const int BTN_PIN[10] = { -1, 37, 2, 3, 27, 26, 1, 0, A0, A1 };
@@ -104,6 +115,14 @@ const int DIGI[5] = { -1, 7, 6, 5, 4 };
 void encHandler() { robot.doEncoder(); }
 void edgeISR() { edges++; }
 void hogISR() {}
+
+// ISR mode: library calls from an interrupt, once per ms, while loop() makes its own.
+void isrCall() {
+  if (++isrMs >= 200) { isrMs = 0; isrDo1 = !isrDo1; isrSwitches++; }
+  robot.digital(1, isrDo1);
+  robot.readButton(4);
+  isrCalls += 2;
+}
 
 void say(const char *s) { Serial.println(s); }
 
@@ -134,7 +153,23 @@ void reportRaw() {
   }
 }
 
+void isrStop() {
+  if (!isrOn) return;
+  isrTimer.end(); isrOn = false;
+  robot.readPOT();                       // reports the interrupt's last change before the next one
+  if (isrDo1) { isrDo1 = 0; isrSwitches++; robot.digital(1, 0); }
+  Serial.printf("I %lu %lu %lu %lu %lu\n", millis(), ticks, flips, isrSwitches, isrCalls);
+}
+
+void isrStart() {
+  if (isrOn) return;
+  flips = 0; lastFlip = millis(); isrCalls = 0; isrSwitches = 0; isrDo1 = 0; isrMs = 0;
+  if (!isrTimer.begin(isrCall, 1000)) { say("ERR no free timer"); return; }
+  isrOn = true; outputsLive = true;
+}
+
 void allOff() {
+  isrStop();
   for (int m = 1; m <= 2; m++) { motSpd[m] = 0; robot.moveMotor(m, 1, 0); }
   for (int d = 1; d <= 4; d++) { dout[d] = 0; robot.digital(d, 0); }
   outputsLive = false;
@@ -144,7 +179,7 @@ void detachEdge() { if (pinSel >= 1 && pinSel <= 9) detachInterrupt(digitalPinTo
 
 void setMode(Mode m) {
   detachEdge();
-  if (mode == M_OUT || mode == M_GATE || mode == M_FALLBACK || mode == M_TM) allOff();
+  if (mode == M_OUT || mode == M_GATE || mode == M_FALLBACK || mode == M_TM || mode == M_ISR) allOff();
   mode = m;
   for (int i = 0; i < 10; i++) lastBtn[i] = -1;
   lastRaw = -1; lastTrack = -1; lastOut[0] = 0; lastEnc = 0x7fffffff;
@@ -157,13 +192,14 @@ void setMode(Mode m) {
     attachInterrupt(digitalPinToInterrupt(3), encHandler, CHANGE);
     encAttached = true;
   }
+  if (m == M_ISR) { robot.watch("ticks", ticks); robot.watch("flag", flag); }
   if (m == M_FALLBACK) {
     // Take every free IntervalTimer before competition mode starts, so the gate has to fall back.
     while (hogN < 4 && hog[hogN].begin(hogISR, 100000)) hogN++;
     Serial.printf("TM %d\n", hogN);
   }
   Serial.printf("OK MODE %s\n", MODE_NAMES[m]);
-  if (m == M_OUT || m == M_GATE || m == M_FALLBACK) reportOutputs(true);
+  if (m == M_OUT || m == M_GATE || m == M_FALLBACK || m == M_ISR) reportOutputs(true);
 }
 
 void command(char *c) {
@@ -188,7 +224,7 @@ void command(char *c) {
   if (c2) v2 = atoi(c2);
   if (d) v3 = atoi(d);
   if (!strcmp(a, "MODE") && b) {
-    for (int i = 0; i <= M_NEW; i++) if (!strcmp(b, MODE_NAMES[i])) { setMode((Mode)i); return; }
+    for (int i = 0; i <= M_ISR; i++) if (!strcmp(b, MODE_NAMES[i])) { setMode((Mode)i); return; }
     say("ERR mode");
   }
   else if (!strcmp(a, "DEB")) { robot.debounceInputs(v1); say("OK DEB"); }
@@ -204,6 +240,7 @@ void command(char *c) {
   else if (!strcmp(a, "COMPLOOP")) { compLoop = v1 != 0; say("OK COMPLOOP"); }
   else if (!strcmp(a, "PUMP")) { pump = v1 != 0; say("OK PUMP"); }
   else if (!strcmp(a, "R")) { Serial.printf("R %d %d\n", pinSel, robot.readButton(pinSel)); }
+  else if (!strcmp(a, "ISR") && mode == M_ISR) { if (v1) isrStart(); else { isrStop(); outputsLive = false; } say("OK ISR"); }
   else if (!strcmp(a, "TEL")) { telOn = v1 != 0; robot.telemetry(telOn); say("OK TEL"); }
   else say("ERR unknown");
 }
@@ -289,6 +326,15 @@ void loop() {
       for (int m = 1; m <= 2; m++) robot.moveMotor(m, motDir[m], motSpd[m]);
       if (mode == M_TM) { robot.readButton(1); robot.readButton(4); robot.readPOT(); }
       reportRaw();
+      reportOutputs(false);
+      break;
+    case M_ISR:   // the counter changes on every pass, the bool every 10 ms
+      if (isrOn) {
+        ticks++;
+        if (now - lastFlip >= 10) { lastFlip = now; flag = !flag; flips++; }
+      }
+      robot.moveMotor(1, 1, 0);
+      robot.readPOT();
       reportOutputs(false);
       break;
     case M_FALLBACK:
