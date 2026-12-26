@@ -94,6 +94,7 @@ Diagrams are drawn in the template, not in protocol files, so protocol text is a
 | `resync` | bench | First read after a long gap returns the current state | |
 | `encoder` | bench | Counts per revolution, direction, no lost counts | |
 | `rate` | bench | Passes of loop() per second with both range sensors read | |
+| `isr` | bench | Library calls from a 1 kHz interrupt during streaming: whole telemetry lines, every output change reported, and the 20 ms limit on watched numbers | `secs` |
 | `range` | bench | Ultrasonic or LIDAR at set distances, open space, unplugged, recovery | `sensor`, `points`, `open`, `rt`, `lr`, `ps`, `ps0`, `unplug`, `cold`, `restart` |
 | `sdboot` | bench | Restart and read the SD card check message | `prompt`, `expect` (`none`, `exfat`), `k` |
 | `sdfull` | bench | Time until the file-full message, robot keeps running | |

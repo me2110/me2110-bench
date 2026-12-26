@@ -15,8 +15,8 @@ const Auto = (() => {
       if (k === "#") { const kv = {}; body.replace(/(\w+)=(\S+)/g, (_, a, b) => { kv[a] = b; }); return { k: "t#", kv, raw: l }; }
       const parts = body.split(" "), t = +parts[0], kv = {};
       parts.slice(1).forEach(p => { const i = p.indexOf("="); if (i > 0) kv[p.slice(0, i)] = p.slice(i + 1); });
-      if (k === "S") return { k: "tS", t, kv, a: +kv.a || 0, d: +kv.d || 0, tr: +kv.tr, g: +kv.g, w: kv.w };
-      if (k === "E") { const [key, val] = Object.entries(kv)[0] || []; return { k: "tE", t, key, val }; }
+      if (k === "S") return { k: "tS", t, kv, a: +kv.a || 0, d: +kv.d || 0, tr: +kv.tr, g: +kv.g, w: kv.w, raw: l };
+      if (k === "E") { const [key, val] = Object.entries(kv)[0] || []; return { k: "tE", t, key, val, raw: l }; }
       return { k: "t?", raw: l };
     }
     if (/^me2110:/.test(l)) return { k: "lib", text: l };
@@ -28,6 +28,7 @@ const Auto = (() => {
       case "S": return { k, t: +p[1], pot: +p[2], enc: +p[3] };
       case "U": case "L": return { k, t: +p[1], v: +p[2], us: +p[3] };
       case "G": return { k, t: +p[1], us: +p[2], usMiss: +p[3], li: +p[4], liMiss: +p[5] };
+      case "I": return { k, t: +p[1], ticks: +p[2], flips: +p[3], switches: +p[4], calls: +p[5] };
       case "C": return { k, p: +p[1], e: +p[2] };
       case "N": return { k, c: +p[1], d: +p[2] };
       case "P": return { k, n: +p[1] };
@@ -402,6 +403,39 @@ const Auto = (() => {
     await c.wait(1500);
     const b = await rates();
     c.sub(4, b.usMiss <= 1 && b.liMiss <= 1 && b.us >= 14 && b.li >= 20, `Both plugged in: ultrasonic ${b.us}/s, LIDAR ${b.li}/s, misses ${b.usMiss} and ${b.liMiss} per second`);
+  } },
+  isr: { needs: "bench", run: async (c, p) => {
+    const secs = p.secs || 10;
+    await c.restart(); await c.mode("ISR"); await c.tm();
+    await c.step(`DO1 switches on and off every 200 ms for ${secs} s. Keep clear of its load, then press Start.`, { buttons: ["Start"] });
+    // where the two watched variables sit in the library's list
+    const names = ((c.last("tH") || { raw: "" }).raw.match(/ w=(\S*)/) || ["", ""])[1].split(",").map(x => x.split(":")[0]);
+    const kT = "w" + names.indexOf("ticks"), kF = "w" + names.indexOf("flag");
+    if (kT === "w-1" || kF === "w-1") throw new Error("The telemetry hello does not list ticks and flag. Upload the bench firmware from this page.");
+    const m = c.mark(); await c.ok("ISR 1");
+    c.prompt = "Measuring"; c.live = () => `DO1 changes ${c.since(m, "tE").filter(x => x.key === "o1").length}`; renderCard();
+    await c.wait(secs * 1000);
+    c.prompt = c.live = null;
+    await c.ok("ISR 0"); await c.wait(400);
+    const end = c.since(m, "I")[0]; if (!end) throw new Error("The bench firmware did not report its counts.");
+    // every telemetry line must match its format exactly: a line written into the middle of another does not
+    const okS = /^\x1eS \d+ c=[01] g=[01] tr=[01] o=[01],[01],[01],[01] m1=\d+,-?\d+ m2=\d+,-?\d+ b=(?:-|\d+)(?:,(?:-|\d+)){8} u=\S+ l=\S+ p=\S+ e=-?\d+,-?\d+ w=\S* a=\d+ d=\d+$/;
+    const okE = /^\x1eE \d+ (?:w\d+=-?[\d.]+>-?[\d.]+|m[12]=\d+,-?\d+|o[1-4]=[01]|g=[01])$/;
+    const all = c.since(m), S = all.filter(x => x.k === "tS"), E = all.filter(x => x.k === "tE");
+    const bad = S.filter(x => !okS.test(x.raw)).length + E.filter(x => !okE.test(x.raw)).length + all.filter(x => x.k === "t?" || x.k === "text").length;
+    const drop = S.reduce((s, x) => s + x.d, 0);
+    c.rec("bad", bad); c.rec("drop", drop);
+    c.sub(0, !bad && !drop && S.length >= secs * 15, `${S.length} snapshots and ${E.length} events during ${end.calls} library calls from the interrupt: ${bad} broken, ${drop} dropped`);
+    const o1 = E.filter(x => x.key === "o1").length;
+    let pins = 0, was = 0; for (const x of c.since(m, "O")) if (x.d[0] !== was) { was = x.d[0]; pins++; }
+    c.sub(1, end.switches >= secs * 4 && pins === end.switches && o1 === end.switches, `The interrupt switched DO1 ${end.switches} times: ${pins} on the pin, ${o1} in the telemetry`);
+    const T = E.filter(x => x.key === kT), sent = T.length ? +T[T.length - 1].val.split(">")[1] : null;
+    let gap = Infinity; for (let i = 1; i < T.length; i++) gap = Math.min(gap, T[i].t - T[i - 1].t);
+    c.rec("nw", +(T.length / secs).toFixed(1));
+    c.sub(2, T.length >= secs * 30 && gap >= 20 && sent === end.ticks, `Counter: ${T.length} events, at least ${gap} ms apart, last value sent ${sent}, true value ${end.ticks}`);
+    const F = E.filter(x => x.key === kF).length;
+    c.sub(3, end.flips > 0 && F === end.flips, `On/off variable: ${end.flips} changes, ${F} sent`);
+    await c.ok("TEL 0"); await c.mode("IDLE");
   } },
   range: { needs: "bench", run: async (c, p) => {
     const us = p.sensor === "US", K = us ? "U" : "L", unit = us ? "cm" : "mm", name = us ? "ultrasonic" : "LIDAR";
