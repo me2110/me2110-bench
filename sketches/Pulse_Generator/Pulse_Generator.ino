@@ -5,7 +5,7 @@
 //
 // Pulse length, chosen by a jumper read at power-up:
 //   pin 3 open             10 ms   D.4: SD_Pulse_Count and the bench firmware with no filter
-//   pin 3 jumpered to GND  25 ms   C.12: the 15 ms debounce window ignores anything 15 ms or
+//   pin 3 jumpered to GND  25 ms   C.12, C.20: the 15 ms debounce window ignores anything 15 ms or
 //                                  shorter, so 10 ms pulses count 0 there by design
 // On a generator Teensy seated in a driver board, pin 3 is ENCB on its connector #7, between
 // GND and ENCA: a jumper from ENCB to GND selects 25 ms.

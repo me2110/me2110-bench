@@ -37,9 +37,9 @@ for (const f of fs.readdirSync(dir).filter(x => x.endsWith('.json'))) {
       if (t.auto) {
         if (!t.auto.r || !new RegExp('\\n  ' + t.auto.r + ': \\{ needs').test(autoSrc)) bad(f, t.id + ' names unknown routine ' + (t.auto && t.auto.r));
         const recKeys = new Set((t.rec || []).map(r => r.k)), np = (t.pass || []).length;
-        const refs = JSON.stringify(t.auto).match(/"(k|k0|raw|rt|lr|ps|ps0|low|recover|a)":"[^"]+"/g) || [];
+        const refs = JSON.stringify(t.auto).match(/"(k|k0|k2|raw|rt|lr|ps|ps0|low|recover|a)":"[^"]+"/g) || [];
         for (const r of refs) { const k = r.split(':')[1].replace(/"/g, ''); if (!recKeys.has(k)) bad(f, t.id + ' automation records into missing field ' + k); }
-        const passes = JSON.stringify(t.auto).match(/"(pass|follow|same|recoverPass)":\d+/g) || [];
+        const passes = JSON.stringify(t.auto).match(/"(pass|pass2|follow|same|recoverPass)":\d+/g) || [];
         for (const x of passes) if (+x.split(':')[1] >= np) bad(f, t.id + ' automation ticks missing pass line ' + x);
       }
       if (t.sdfile) for (const sf of t.sdfile.files || []) {

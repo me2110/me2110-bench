@@ -817,6 +817,90 @@
           "guides": [
             "outputs"
           ]
+        },
+        {
+          "id": "C.20",
+          "title": "One switch read twice in a pass",
+          "min": 4,
+          "why": "Hand-written sketches often read the same switch in two places. A short closure that ends between passes must reach both reads. Before library PR 13, the first read cleared it and the second missed it.",
+          "steps": [
+            "Upload the current ME2110_Bench.ino. An older copy has no TWICE mode.",
+            "Run automated steps. The runner sets the 15 ms filter and a 100 ms delay per pass. Every pass reads switch 4 twice in a row and counts each read on its own.",
+            "Tap switch 4 exactly 20 times, as briefly as possible, about one per second. A long press reaches both reads on any library, so only brief taps test the fix.",
+            "Recommended: pulse generator on input 4, 25 ms pulses (generator pin 3 jumpered to GND). Its pulses are always shorter than a pass, so it is the stronger check."
+          ],
+          "pass": [
+            "First read counts 20",
+            "Second read counts 20",
+            "With the pulse generator at 25 ms, both reads count 200"
+          ],
+          "rec": [
+            {
+              "k": "a",
+              "l": "First read",
+              "u": "/ 20",
+              "eq": 20
+            },
+            {
+              "k": "b",
+              "l": "Second read",
+              "u": "/ 20",
+              "eq": 20
+            },
+            {
+              "k": "pa",
+              "l": "Pulses, first read",
+              "u": "/ 200",
+              "eq": 200
+            },
+            {
+              "k": "pb",
+              "l": "Pulses, second read",
+              "u": "/ 200",
+              "eq": 200
+            }
+          ],
+          "guides": [
+            "inputs",
+            "pulsegen"
+          ],
+          "auto": {
+            "r": "count",
+            "phases": [
+              {
+                "say": "Tap switch 4 exactly 20 times, as briefly as possible, about one tap per second. Then press Done. Every pass of the 100 ms loop reads it twice.",
+                "mode": "TWICE",
+                "slow": 100,
+                "deb": 15,
+                "fast": "1",
+                "k": "a",
+                "k2": "b",
+                "pass": 0,
+                "pass2": 1,
+                "eq": 20,
+                "label": "Taps counted"
+              },
+              {
+                "say": "Optional: wire the pulse generator with its pin 3 jumpered to GND for 25 ms pulses (guide above), then reset it. Counting its 200 closures in both reads.",
+                "mode": "TWICE",
+                "slow": 100,
+                "deb": 15,
+                "fast": "1",
+                "k": "pa",
+                "k2": "pb",
+                "target": 200,
+                "auto": true,
+                "optional": true,
+                "pass": 2,
+                "pass2": 2,
+                "eq": 200,
+                "label": "Pulses counted"
+              }
+            ]
+          },
+          "files": [
+            "Pulse_Generator.ino"
+          ]
         }
       ]
     },
@@ -2498,7 +2582,7 @@
       "id": "pulsegen",
       "title": "Pulse generator wiring",
       "diagram": "pulsegen",
-      "intro": "A second Teensy imitates a switch to ground: 200 closures, 500 ms apart, on robot input 4. Pulse length is 10 ms for D.4, or 25 ms for C.12 with a jumper from the generator's pin 3 to GND. Its two wires go exactly where the input 4 switch's two wires were. No soldering.",
+      "intro": "A second Teensy imitates a switch to ground: 200 closures, 500 ms apart, on robot input 4. Pulse length is 10 ms for D.4, or 25 ms for C.12 and C.20 with a jumper from the generator's pin 3 to GND. Its two wires go exactly where the input 4 switch's two wires were. No soldering.",
       "caption": "Pin order from the driver board connector diagram. #7 top to bottom: GND, ENCB, ENCA, 3.3V. #8 top to bottom: SCK1, MOSI1, MISO1, CS1.",
       "tableHead": [
         "Generator driver board",
@@ -2516,8 +2600,8 @@
       ],
       "steps": [
         "Seat the second Teensy in a spare driver board. Leave nothing else plugged into its #7 connector.",
-        "Power its board from 12 V on #2 with #3 ON, connect USB, and upload Pulse_Generator.ino (Setup > Files, or the Files box on C.12 and D.4).",
-        "Pulse length: leave the generator #7 ENCB pin (Teensy pin 3) open for 10 ms pulses (D.4), or jumper ENCB to GND for 25 ms pulses (C.12). The LED blinks once for 10 ms or twice for 25 ms at power-up.",
+        "Power its board from 12 V on #2 with #3 ON, connect USB, and upload Pulse_Generator.ino (Setup > Files, or the Files box on C.12, C.20 and D.4).",
+        "Pulse length: leave the generator #7 ENCB pin (Teensy pin 3) open for 10 ms pulses (D.4), or jumper ENCB to GND for 25 ms pulses (C.12 and C.20). The LED blinks once for 10 ms or twice for 25 ms at power-up.",
         "On the robot, remove the input 4 switch: its wires in #8 SCK1 and #7 GND.",
         "Wire the generator #7 ENCA pin to the robot #8 SCK1 pin.",
         "Wire the generator #7 GND pin to the robot #7 GND pin, sharing the terminal with the bench encoder ground.",

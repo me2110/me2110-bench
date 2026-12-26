@@ -29,7 +29,7 @@ const Auto = (() => {
       case "U": case "L": return { k, t: +p[1], v: +p[2], us: +p[3] };
       case "G": return { k, t: +p[1], us: +p[2], usMiss: +p[3], li: +p[4], liMiss: +p[5] };
       case "I": return { k, t: +p[1], ticks: +p[2], flips: +p[3], switches: +p[4], calls: +p[5] };
-      case "C": return { k, p: +p[1], e: +p[2] };
+      case "C": return { k, p: +p[1], e: +p[2], s: +p[3] || 0 };   // s: second read, TWICE mode
       case "N": return { k, c: +p[1], d: +p[2] };
       case "P": return { k, n: +p[1] };
       case "TM": return { k, n: +p[1] };
@@ -326,18 +326,19 @@ const Auto = (() => {
         const found = lib.some(l => /logging to/.test(l));
         c.sub(null, ph.card === "none" ? !found : found, ph.card === "none" ? "No card: not logging" : "Card found: " + (lib.find(l => /logging to/.test(l)) || "not logging"));
       }
-      await c.mode("COUNT"); await c.ok("PIN " + (ph.pin || 4)); await c.ok("DEB " + (ph.deb || 0)); await c.ok("SLOW " + (ph.slow || 0)); await c.ok("ZERO");
-      let last = { p: 0, e: 0 }, changedAt = Date.now(); const m0 = c.mark(), cur = () => { const x = c.since(m0, "C").pop(); if (x && (x.p !== last.p || x.e !== last.e)) changedAt = Date.now(); if (x) last = x; return last; };
+      await c.mode(ph.mode || "COUNT"); await c.ok("PIN " + (ph.pin || 4)); await c.ok("DEB " + (ph.deb || 0)); await c.ok("SLOW " + (ph.slow || 0)); await c.ok("ZERO");
+      let last = { p: 0, e: 0, s: 0 }, changedAt = Date.now(); const m0 = c.mark(), cur = () => { const x = c.since(m0, "C").pop(); if (x && (x.p !== last.p || x.e !== last.e || x.s !== last.s)) changedAt = Date.now(); if (x) last = x; return last; };
       // Counting a pulse train: finish once the count has stopped changing for 4 s.
       const idle = ph.auto ? setInterval(() => { cur(); if (last.p > 0 && Date.now() - changedAt > 4000 && c.pick) c.pick("Done"); }, 500) : 0;
-      const r = await c.step(ph.say, { until: ph.target && ph.auto ? x => x.k === "C" && x.p >= ph.target : null, buttons: [ph.optional ? "Skip" : null, "Done"].filter(Boolean), live: () => { const x = cur(); return `Count ${x.p}${ph.raw ? `, raw edges ${x.e}` : ""}`; } });
+      const r = await c.step(ph.say, { until: ph.target && ph.auto ? x => x.k === "C" && x.p >= ph.target : null, buttons: [ph.optional ? "Skip" : null, "Done"].filter(Boolean), live: () => { const x = cur(); return `Count ${x.p}${ph.k2 ? `, second read ${x.s}` : ""}${ph.raw ? `, raw edges ${x.e}` : ""}`; } });
       clearInterval(idle);
       if (r.btn === "Skip") { c.log("Skipped: " + ph.say); continue; }
       if (ph.auto && r.msg) await c.wait(1500);
       const x = cur(), k = c.fast === "0" && ph.k0 ? ph.k0 : ph.k;
-      c.rec(k, x.p); if (ph.raw) c.rec(ph.raw, x.e);
+      c.rec(k, x.p); if (ph.raw) c.rec(ph.raw, x.e); if (ph.k2) c.rec(ph.k2, x.s);
       if (ph.k0 && c.fast !== "1" && c.fast !== "0") c.log("This library build reports no fast inputs setting: the count reflects v1.2.0 switch reads.");
       if (ph.pass != null && !(c.fast === "0" && ph.k0)) c.sub(ph.pass, ph.eq != null ? x.p === ph.eq : ph.gt != null ? x.p > ph.gt : ph.lt != null ? x.p < ph.lt : true, `${ph.label || "Count"}: ${x.p}${ph.eq != null ? ` (target ${ph.eq})` : ""}`);
+      if (ph.k2 && ph.pass2 != null) c.sub(ph.pass2, x.s === ph.eq && (ph.pass2 !== ph.pass || x.p === ph.eq), `${ph.label || "Count"}, second read: ${x.s} (target ${ph.eq})`);
     }
     await c.ok("SLOW 0"); await c.ok("DEB 0");
   } },

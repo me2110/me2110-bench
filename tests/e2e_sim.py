@@ -126,7 +126,7 @@ with sync_playwright() as p:
     if os.environ.get("FAST"): sim(pg, "s.fast='" + os.environ["FAST"] + "'; s.power(false); setTimeout(()=>s.power(true),200)"); time.sleep(0.5)
     pg.click('[data-auto="connect"]'); time.sleep(1.5)
     print("bar:", pg.inner_text('#linkbar').split("\n")[0])
-    tests = ["B.1","B.2","B.3","B.4","B.5","B.6","B.7","B.8","B.9","B.10","C.11","C.12","C.13","C.14","C.15","C.16","C.17","C.18","C.19","D.2","D.7","D.4","D.9","D.10","B.12"]
+    tests = ["B.1","B.2","B.3","B.4","B.5","B.6","B.7","B.8","B.9","B.10","C.11","C.12","C.13","C.14","C.15","C.16","C.17","C.18","C.19","C.20","D.2","D.7","D.4","D.9","D.10","B.12"]
     for tid in [x for x in (ONLY or tests) if x != "E.1"]:
         try: run_test(pg, tid)
         except Exception as e: print(tid, "EXC", e)

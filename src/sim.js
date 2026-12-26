@@ -7,6 +7,7 @@ class Sim {
   constructor() {
     this.out = () => {}; this.lost = () => {};
     this.sketch = "bench"; this.fast = "1"; this.cpr = 48;
+    this.holdClosure = true;   // false: the library before PR 13, where a second read misses a closure the first one reported
     this.bench = { track: 0, sw: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0], bounce: true, pot: 512, enc: 0, us: 50, usPlug: true, lidar: 300, lidarPlug: true, card: "none" };
     this.attached = false; this.run = 0; this.T0 = Date.now(); this.boot();
     this.tick = setInterval(() => this.step(), 5);
@@ -27,13 +28,13 @@ class Sim {
   // Press: a closure held ms long. A real switch bounces: two extra falling edges, which a fast
   // loop with no filter also counts as presses. Fast inputs latch a closure until the next read.
   press(n, ms) {
-    const b = this.bench, f = this.f, counting = f.mode === "COUNT" && f.pin === n, bounce = b.bounce && ms > 30;
+    const b = this.bench, f = this.f, counting = (f.mode === "COUNT" || f.mode === "TWICE") && f.pin === n, bounce = b.bounce && ms > 30;
     if (this.fast === "1" && f.deb > 0 && ms <= f.deb) { if (counting) this.cnt.edges += 1; return; }   // filtered out
     b.sw[n] = 1;
     if (counting) { this.cnt.edges += bounce ? 3 : 1; if (bounce && !f.deb && f.slow < 5) this.cnt.presses += 2; if (this.fast === "1" && f.deb > 0 && f.slow <= 200) this.cnt.latched = true; }
     setTimeout(() => { b.sw[n] = 0; }, ms || 120);
   }
-  hold(n, v) { if (n === 1) this.bench.track = v; else { if (v && !this.bench.sw[n] && this.f.mode === "COUNT" && this.f.pin === n) this.cnt.edges += this.bench.bounce ? 3 : 1; this.bench.sw[n] = v; } }
+  hold(n, v) { if (n === 1) this.bench.track = v; else { if (v && !this.bench.sw[n] && (this.f.mode === "COUNT" || this.f.mode === "TWICE") && this.f.pin === n) this.cnt.edges += this.bench.bounce ? 3 : 1; this.bench.sw[n] = v; } }
   // The pulse generator: ms is 10, or 25 with its pin 3 jumpered to GND.
   pulses(count, ms, period) { let i = 0; const go = () => { if (i++ >= count) return; this.press(4, ms); setTimeout(go, period); }; go(); }
   turn(counts) { this.bench.enc += counts; this.encDir = counts > 0 ? 1 : -1; }
@@ -155,6 +156,16 @@ class Sim {
         this.cnt.last = v;
         const rep = this.cnt.presses + " " + this.cnt.edges;
         if (rep !== this.cnt.lastRep) { this.cnt.lastRep = rep; this.say("C " + rep); }
+        break; }
+      case "TWICE": {
+        const raw = this.raw(f.pin), saved = fast && f.deb > 0 && this.cnt.latched, k = this.cnt;
+        const v1 = raw || saved ? 1 : 0, v2 = raw || (saved && this.holdClosure) ? 1 : 0;
+        k.latched = false;
+        if (v1 && !k.last) k.presses++;
+        if (v2 && !k.last2) k.second = (k.second || 0) + 1;
+        k.last = v1; k.last2 = v2;
+        const rep = `${k.presses} ${k.edges} ${k.second || 0}`;
+        if (rep !== k.lastRep) { k.lastRep = rep; this.say("C " + rep); }
         break; }
       case "RESYNC": this.rawReport(now); break;
       case "ENC": { const c = this.bench.enc - this.encRef; if (c !== this.lastEncRep && now - this.lastN >= 100) { this.lastEncRep = c; this.lastN = now; this.say(`N ${c} ${this.encDir || 0}`); } break; }
