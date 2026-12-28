@@ -22,10 +22,10 @@
 //   START                     -> first library call (SD card check), then READY
 //   HB                        heartbeat, keeps runner-commanded outputs on
 //   RESTART                   outputs off, restart the Teensy
-//   MODE <name>               IDLE IN COUNT RESYNC ENC US LIDAR OUT GATE FALLBACK TM NEW ISR  -> OK MODE <name>
+//   MODE <name>               IDLE IN COUNT RESYNC ENC US LIDAR OUT GATE FALLBACK TM NEW ISR TWICE  -> OK MODE <name>
 //   DEB <ms>                  robot.debounceInputs(ms)
 //   SLOW <ms>                 delay() added to every pass, to imitate a slow loop()
-//   PIN <n>                   input for COUNT and RESYNC (1 to 9)
+//   PIN <n>                   input for COUNT, TWICE and RESYNC (1 to 9)
 //   SENS <us 0|1> <lidar 0|1> range sensors read on every pass in IN mode
 //   ZERO                      reset counts and the encoder reference
 //   M <motor> <dir> <spd>     command a motor (moveMotor on every pass, so the reverse blink runs)
@@ -53,6 +53,8 @@
 //                             changes of the watched bool, changes of DO1, library calls made
 //                             from the interrupt
 //   C <presses> <edges>       COUNT: presses from readButton(PIN), raw edges by interrupt
+//   C <first> <edges> <second>  TWICE: the input is read twice in a row on every pass, and each
+//                             read counts its own presses
 //   N <count> <dir>           ENC: encoder count changed (at most 10 per second)
 //   P <passes>                passes of loop() in the last second
 //   TM <n>                    FALLBACK: IntervalTimers this sketch holds
@@ -71,8 +73,8 @@ me2110 robot(1);
 #define ME2110_SDLOG 0
 #endif
 
-enum Mode { M_IDLE, M_IN, M_COUNT, M_RESYNC, M_ENC, M_US, M_LIDAR, M_OUT, M_GATE, M_FALLBACK, M_TM, M_NEW, M_ISR };
-const char *MODE_NAMES[] = { "IDLE", "IN", "COUNT", "RESYNC", "ENC", "US", "LIDAR", "OUT", "GATE", "FALLBACK", "TM", "NEW", "ISR" };
+enum Mode { M_IDLE, M_IN, M_COUNT, M_RESYNC, M_ENC, M_US, M_LIDAR, M_OUT, M_GATE, M_FALLBACK, M_TM, M_NEW, M_ISR, M_TWICE };
+const char *MODE_NAMES[] = { "IDLE", "IN", "COUNT", "RESYNC", "ENC", "US", "LIDAR", "OUT", "GATE", "FALLBACK", "TM", "NEW", "ISR", "TWICE" };
 Mode mode = M_IDLE;
 
 bool started = false, telOn = false;
@@ -91,9 +93,9 @@ int lastRaw = -1, lastTrack = -1;
 char lastOut[24] = "";
 unsigned long passes = 0, lastPassReport = 0, lastSens = 0, lastEncReport = 0;
 long encRef = 0, lastEnc = 0x7fffffff;
-int presses = 0, lastPressState = 0;
+int presses = 0, lastPressState = 0, presses2 = 0, lastPressState2 = 0;
 volatile unsigned long edges = 0;
-int lastReportedPresses = -1; unsigned long lastReportedEdges = 0xffffffff;
+int lastReportedPresses = -1, lastReportedPresses2 = -1; unsigned long lastReportedEdges = 0xffffffff;
 bool encAttached = false;
 int newUs = 0, missUs = 0, newLidar = 0, missLidar = 0;
 unsigned long lastNew = 0;
@@ -183,10 +185,10 @@ void setMode(Mode m) {
   mode = m;
   for (int i = 0; i < 10; i++) lastBtn[i] = -1;
   lastRaw = -1; lastTrack = -1; lastOut[0] = 0; lastEnc = 0x7fffffff;
-  presses = 0; edges = 0; lastPressState = 0; lastReportedPresses = -1; lastReportedEdges = 0xffffffff;
+  presses = 0; edges = 0; lastPressState = 0; presses2 = 0; lastPressState2 = 0; lastReportedPresses = -1; lastReportedPresses2 = -1; lastReportedEdges = 0xffffffff;
   pump = false;
   newUs = missUs = newLidar = missLidar = 0; lastNew = millis();
-  if (m == M_COUNT && pinSel >= 1 && pinSel <= 9) attachInterrupt(digitalPinToInterrupt(BTN_PIN[pinSel]), edgeISR, FALLING);
+  if ((m == M_COUNT || m == M_TWICE) && pinSel >= 1 && pinSel <= 9) attachInterrupt(digitalPinToInterrupt(BTN_PIN[pinSel]), edgeISR, FALLING);
   if (m == M_ENC && !encAttached) {
     attachInterrupt(digitalPinToInterrupt(2), encHandler, CHANGE);
     attachInterrupt(digitalPinToInterrupt(3), encHandler, CHANGE);
@@ -224,14 +226,14 @@ void command(char *c) {
   if (c2) v2 = atoi(c2);
   if (d) v3 = atoi(d);
   if (!strcmp(a, "MODE") && b) {
-    for (int i = 0; i <= M_ISR; i++) if (!strcmp(b, MODE_NAMES[i])) { setMode((Mode)i); return; }
+    for (int i = 0; i <= M_TWICE; i++) if (!strcmp(b, MODE_NAMES[i])) { setMode((Mode)i); return; }
     say("ERR mode");
   }
   else if (!strcmp(a, "DEB")) { robot.debounceInputs(v1); say("OK DEB"); }
   else if (!strcmp(a, "SLOW")) { slowMs = constrain(v1, 0, 2000); say("OK SLOW"); }
-  else if (!strcmp(a, "PIN")) { detachEdge(); pinSel = constrain(v1, 1, 9); lastRaw = -1; if (mode == M_COUNT) setMode(M_COUNT); say("OK PIN"); }
+  else if (!strcmp(a, "PIN")) { detachEdge(); pinSel = constrain(v1, 1, 9); lastRaw = -1; if (mode == M_COUNT || mode == M_TWICE) setMode(mode); say("OK PIN"); }
   else if (!strcmp(a, "SENS")) { senseUs = v1; senseLidar = v2; say("OK SENS"); }
-  else if (!strcmp(a, "ZERO")) { presses = 0; edges = 0; encRef = robot.encoderCount(); lastEnc = 0x7fffffff; say("OK ZERO"); }
+  else if (!strcmp(a, "ZERO")) { presses = 0; presses2 = 0; edges = 0; encRef = robot.encoderCount(); lastEnc = 0x7fffffff; say("OK ZERO"); }
   else if (!strcmp(a, "M") && (v1 == 1 || v1 == 2)) { motDir[v1] = v2; motSpd[v1] = v3; outputsLive = true; robot.moveMotor(v1, v2, v3); }
   else if (!strcmp(a, "M")) { robot.moveMotor(v1, v2, v3); say("OK M ignored"); }   // argument check: out-of-range motor
   else if (!strcmp(a, "D") && v1 >= 1 && v1 <= 4) { dout[v1] = v2; outputsLive = true; robot.digital(v1, v2); }
@@ -296,6 +298,19 @@ void loop() {
       lastPressState = v;
       unsigned long e = edges;
       if (presses != lastReportedPresses || e != lastReportedEdges) { lastReportedPresses = presses; lastReportedEdges = e; Serial.printf("C %d %lu\n", presses, e); }
+      break;
+    }
+    case M_TWICE: {   // two reads of one input in the same pass, as in a sketch that checks a switch in two places
+      int v1 = robot.readButton(pinSel);
+      int v2 = robot.readButton(pinSel);
+      if (v1 && !lastPressState) presses++;
+      if (v2 && !lastPressState2) presses2++;
+      lastPressState = v1; lastPressState2 = v2;
+      unsigned long e = edges;
+      if (presses != lastReportedPresses || presses2 != lastReportedPresses2 || e != lastReportedEdges) {
+        lastReportedPresses = presses; lastReportedPresses2 = presses2; lastReportedEdges = e;
+        Serial.printf("C %d %lu %d\n", presses, e, presses2);
+      }
       break;
     }
     case M_RESYNC:

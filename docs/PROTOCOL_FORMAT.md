@@ -90,7 +90,7 @@ Diagrams are drawn in the template, not in protocol files, so protocol text is a
 | `args` | bench | Out-of-range motor, pin, direction and speed | |
 | `gate` | bench | Competition gate: blocked start, follows the track, flicks, restores the last command | `c17`, `closures`, `deb` |
 | `fallback` | bench | Every IntervalTimer taken: gate and switch filter fall back to library calls | |
-| `count` | bench | Presses or pulses on one input with a set filter and loop delay | `phases`: `say`, `pin`, `deb`, `slow`, `k`, `k0`, `raw`, `target`, `auto`, `optional`, `card`, `fast`, `pass`, `eq` / `gt` / `lt`, `label` |
+| `count` | bench | Presses or pulses on one input with a set filter and loop delay | `phases`: `say`, `pin`, `deb`, `slow`, `k`, `k0`, `raw`, `target`, `auto`, `optional`, `card`, `fast`, `pass`, `eq` / `gt` / `lt`, `label`. For two reads per pass: `mode` `TWICE`, with `k2` and `pass2` for the second read |
 | `resync` | bench | First read after a long gap returns the current state | |
 | `encoder` | bench | Counts per revolution, direction, no lost counts | |
 | `rate` | bench | Passes of loop() per second with both range sensors read | |

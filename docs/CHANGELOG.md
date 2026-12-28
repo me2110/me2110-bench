@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.3, December 2026
+
+- New test C.20, One switch read twice in a pass: with a 100 ms loop, both reads must count every short closure. It covers the switch-reading fix in library PR 13. No existing test changed.
+- Bench firmware: MODE TWICE. Upload it again before running C.20.
+
 ## 0.5.2, December 2026
 
 - New test C.19, Library calls from an interrupt: a 1 kHz timer calls the library while telemetry streams. Every telemetry line must arrive whole, and every output change must be reported. A watched number sends at most one event per 20 ms and its last value always follows. A watched bool sends every change.
