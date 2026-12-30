@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.4, December 2026
+
+- Text follows the ME2110 language and style guide. A.2 and B.12 name the State Builder example as its menu does, **Full robot: four machines**.
+- Release checklist: robustness item 7 is off the list of items not shipped, because library PRs 9 and 10 fixed it. The README item now checks the library documents against the recorded results.
+- No test id, record field, automation or firmware changed. Saved results are unaffected.
+
 ## 0.5.3, December 2026
 
 - New test C.20, One switch read twice in a pass: with a 100 ms loop, both reads must count every short closure. It covers the switch-reading fix in library PR 13. No existing test changed.

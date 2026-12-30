@@ -190,7 +190,7 @@
             "Verify me2110_Telemetry.ino.",
             "Verify Inputs_Bench.ino and SD_Pulse_Count.ino (File > Examples > me2110).",
             "Verify ME2110_Bench.ino.",
-            "Generate Full robot (four machines) with Telemetry checked in the State Builder and verify it.",
+            "Generate Full robot: four machines with Telemetry checked in the State Builder and verify it.",
             "Generate one Timeline example from the State Builder and verify it."
           ],
           "pass": [
@@ -1368,7 +1368,7 @@
           "id": "B.12",
           "title": "Four machines on hardware",
           "min": 25,
-          "why": "v1.2.0 Part 4, tests 4.1 to 4.5, with the Full robot example and Telemetry checked.",
+          "why": "v1.2.0 Part 4, tests 4.1 to 4.5, with the Full robot: four machines example and Telemetry checked.",
           "changed": "4.1: with the target out of ultrasonic range, calls stay about as close together as in range. v1.2.0 added about 30 ms per pass here.",
           "steps": [
             "4.1 Connect: six watches, live state marked on each lane.",
@@ -1992,7 +1992,7 @@
           "id": "F.2",
           "title": "Power cut on the 12 V supply",
           "min": 5,
-          "why": "The 12 V supply may discharge more slowly than a pulled USB cable, so the Teensy sees a slower brown-out.",
+          "why": "The 12 V supply may discharge more slowly than #3 OFF disconnects it, so the Teensy voltage falls more gradually.",
           "steps": [
             "Close the track, run 10 s, then switch the 12 V supply itself off mid-attempt (a slower brown-out than #3).",
             "Power up again, run 5 s, power off.",
@@ -2036,9 +2036,9 @@
   ],
   "release": [
     "Decide robustness item 5 from D.10, item 14 from D.2, item 12 from E.1, and the course SD card from D.5",
-    "Decide whether v1.3.0 ships without items 7, 11, 13, 15 and 16",
+    "Decide whether v1.3.0 ships without items 11, 13, 15 and 16",
     "Decide whether ME2110_FAST_INPUTS ships on, from Part C",
-    "Update the telemetry example comment and the README for SD logging and the new range sensor behavior",
+    "Check the library README, changelog and telemetry example against the recorded results",
     "Send recorded memory use, call spacing, loop rates and card readings to the sandbox model and Learn pages",
     "Tag v1.3.0"
   ],
