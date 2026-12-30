@@ -208,7 +208,7 @@ pre.out{background:var(--bg);border:1px solid var(--line);border-radius:8px;padd
 <section class="view" id="v-setup" hidden>
   <h2 class="v-h">Run setup</h2>
   <p class="why" id="setupintro"></p>
-  <div class="card"><h3>This run</h3>
+  <div class="card"><h3>Run details</h3>
     <div class="grid2" id="runinfo"></div>
   </div>
   <div class="card"><h3>Files</h3><p class="hint" style="margin-top:0" id="fileshint"></p><p class="msg" id="filemsg" role="status"></p><div class="scroll"><table class="tbl stack" id="files"></table></div></div>
@@ -291,7 +291,7 @@ function fileGet(f) {
 function fileRows(names) { const p = proto(); return (names || []).map(n => (p.files || []).find(f => f[0] === n)).filter(Boolean); }
 function filesCard(t) {
   const rows = fileRows(t.files); if (!rows.length) return "";
-  return `<div class="card files"><h3>Files for this test</h3>${rows.map(f => `<div class="frow"><span class="fname"><code>${esc(f[0])}</code></span><span class="fget">${fileGet(f)}</span></div>`).join("")}<p class="msg" id="filemsg2" role="status"></p><p class="hint" style="margin-bottom:0">${FRAMED ? "In this copy a sketch saves as a zip of its sketch folder. Copy also works." : "A downloaded sketch opens in the Arduino IDE, which offers to put it in a folder of its own name. Accept."}</p></div>`;
+  return `<div class="card files"><h3>Test files</h3>${rows.map(f => `<div class="frow"><span class="fname"><code>${esc(f[0])}</code></span><span class="fget">${fileGet(f)}</span></div>`).join("")}<p class="msg" id="filemsg2" role="status"></p><p class="hint" style="margin-bottom:0">${FRAMED ? "In this copy a sketch saves as a zip of its sketch folder. Copy also works." : "A downloaded sketch opens in the Arduino IDE, which offers to put it in a folder of its own name. Accept."}</p></div>`;
 }
 // In the copy published in Claude, files save through the downloads capability, which takes .zip
 // but not .ino: a sketch goes out as a zip of its own sketch folder, as the Arduino IDE wants it.
@@ -433,7 +433,7 @@ wide: `<svg class="wide" viewBox="0 0 760 460" role="img" aria-hidden="true">
 <text class="t" x="480" y="40" text-anchor="middle">Ground: #7 GND to #7 GND</text>
 <text class="t" x="485" y="352" text-anchor="middle">Signal: #7 ENCA (pin 2) to #8 SCK1 (input 4)</text>
 <text class="s" x="485" y="372" text-anchor="middle">25 ms pulses: jumper the generator's ENCB (pin 3) to its GND. Open: 10 ms.</text>
-<text class="t" x="150" y="376" text-anchor="middle">What the robot sees on input 4</text>
+<text class="t" x="150" y="376" text-anchor="middle">What readButton(4) reports</text>
 <line class="ax" x1="76" y1="428" x2="250" y2="428"/>
 <path class="wv" d="M76 400 H102 V428 H108 V400 H196 V428 H202 V400 H250"/>
 <text class="s" x="70" y="404" text-anchor="end">3.3 V</text><text class="s" x="70" y="432" text-anchor="end">0 V</text>
@@ -461,7 +461,7 @@ nar: `<svg class="nar" viewBox="0 0 360 620" role="img" aria-hidden="true">
 <text class="t" x="150" y="214" text-anchor="middle">Ground: #7 GND to #7 GND</text>
 <text class="t" x="20" y="506">Signal: #7 ENCA to #8 SCK1</text>
 <text class="s" x="20" y="524">25 ms: generator ENCB jumpered to its GND</text>
-<text class="t" x="20" y="540">What the robot sees on input 4</text>
+<text class="t" x="20" y="540">What readButton(4) reports</text>
 <line class="ax" x1="64" y1="588" x2="340" y2="588"/>
 <path class="wv" d="M64 560 H120 V588 H126 V560 H260 V588 H266 V560 H340"/>
 <text class="s" x="58" y="564" text-anchor="end">3.3 V</text><text class="s" x="58" y="592" text-anchor="end">0 V</text>
